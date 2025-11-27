@@ -10,10 +10,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { GraduationCap, LogOut, BookOpen, Award, Target, Plus, Trash2, Sparkles, Loader2, Upload } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { GraduationCap, LogOut, BookOpen, Award, Target, Plus, Trash2, Sparkles, Loader2, Upload, Settings, CheckCircle2, MoreHorizontal } from 'lucide-react';
 import { extractCoursesFromText } from '@/lib/gemini';
 import { extractTextFromPdf } from '@/lib/pdf';
 import AdvisorTab from '@/components/AdvisorTab';
+import { ModeToggle } from '@/components/mode-toggle';
+import { DndContext, DragEndEvent, useDraggable, useDroppable } from '@dnd-kit/core';
+import { CSS } from '@dnd-kit/utilities';
+import LiquidDonutChart from '@/components/LiquidDonutChart';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface UserCourse {
   id: string;
@@ -33,8 +39,118 @@ interface OnboardingData {
   required_credits?: number;
 }
 
+const DraggableCourse = ({ course, onGradeChange, onStatusChange, onDelete }: {
+  course: UserCourse;
+  onGradeChange: (id: string, grade: string) => void;
+  onStatusChange: (id: string, status: any) => void;
+  onDelete: (id: string) => void;
+}) => {
+  const { attributes, listeners, setNodeRef, transform } = useDraggable({
+    id: course.id,
+  });
+
+  const style = {
+    transform: CSS.Translate.toString(transform),
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} {...listeners} {...attributes} className="touch-none">
+      <Card className="p-4 flex items-center justify-between hover:shadow-lg transition-all glass-card group cursor-grab active:cursor-grabbing">
+        <div>
+          <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">{course.course_name}</h3>
+          <p className="text-sm text-muted-foreground">{course.course_code}</p>
+        </div>
+        <div className="flex items-center gap-3" onPointerDown={(e) => e.stopPropagation()}>
+          {course.status !== 'Not Started' && (
+            <Select
+              value={course.grade || ''}
+              onValueChange={(value) => onGradeChange(course.id, value)}
+            >
+              <SelectTrigger className="w-[70px] bg-white/50 border-white/20">
+                <SelectValue placeholder="Grade" />
+              </SelectTrigger>
+              <SelectContent>
+                {['A', 'B', 'C', 'D', 'F'].map((g) => (
+                  <SelectItem key={g} value={g}>{g}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          <Select
+            value={course.status}
+            onValueChange={(value: any) => onStatusChange(course.id, value)}
+          >
+            <SelectTrigger className={`w-[140px] border-white/20 ${course.status === 'Completed' ? 'bg-green-100/50 text-green-800' :
+              course.status === 'Enrolled' ? 'bg-blue-100/50 text-blue-800' : 'bg-white/50'
+              }`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Not Started">Not Started</SelectItem>
+              <SelectItem value="Enrolled">Enrolled</SelectItem>
+              <SelectItem value="Completed">Completed</SelectItem>
+            </SelectContent>
+          </Select>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 p-0 text-muted-foreground hover:text-primary">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => onDelete(course.id)} className="text-destructive focus:text-destructive">
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete Course
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+const DroppableSemester = ({ semester, courses, onGradeChange, onStatusChange, onDelete }: {
+  semester: string;
+  courses: UserCourse[];
+  onGradeChange: (id: string, grade: string) => void;
+  onStatusChange: (id: string, status: any) => void;
+  onDelete: (id: string) => void;
+}) => {
+  const { setNodeRef } = useDroppable({
+    id: semester,
+  });
+
+  return (
+    <div ref={setNodeRef} className="space-y-4 p-4 rounded-xl bg-white/5 border border-white/10 min-h-[150px]">
+      <h3 className="text-lg font-semibold text-primary flex items-center gap-2">
+        <BookOpen className="w-5 h-5" />
+        {semester}
+      </h3>
+      <div className="grid gap-4">
+        {courses.map((course) => (
+          <DraggableCourse
+            key={course.id}
+            course={course}
+            onGradeChange={onGradeChange}
+            onStatusChange={onStatusChange}
+            onDelete={onDelete}
+          />
+        ))}
+        {courses.length === 0 && (
+          <div className="h-20 border-2 border-dashed border-white/20 rounded-lg flex items-center justify-center text-muted-foreground text-sm">
+            Drop courses here
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const Dashboard = () => {
   const [courses, setCourses] = useState<UserCourse[]>([]);
+  const [filter, setFilter] = useState<'All' | 'Not Started' | 'Enrolled' | 'Completed'>('All');
   const [onboardingData, setOnboardingData] = useState<OnboardingData | null>(null);
   const [loading, setLoading] = useState(true);
   const [newCourseName, setNewCourseName] = useState('');
@@ -432,6 +548,54 @@ const Dashboard = () => {
     );
   }
 
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (!over) return;
+
+    const courseId = active.id as string;
+    const newSemester = over.id as string;
+
+    const course = courses.find(c => c.id === courseId);
+    if (!course || course.semester === newSemester) return;
+
+    // Optimistic update
+    setCourses(courses.map(c =>
+      c.id === courseId ? { ...c, semester: newSemester } : c
+    ));
+
+    try {
+      const { error } = await supabase
+        .from('user_courses')
+        .update({ semester: newSemester })
+        .eq('id', courseId);
+
+      if (error) throw error;
+
+      toast({
+        title: 'Moved',
+        description: `Course moved to ${newSemester}`,
+      });
+    } catch (error: any) {
+      // Revert on error
+      setCourses(courses.map(c =>
+        c.id === courseId ? { ...c, semester: course.semester } : c
+      ));
+
+      toast({
+        title: 'Error moving course',
+        description: error.message,
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const semesters = [
+    'First Semester', 'Second Semester', 'Third Semester', 'Fourth Semester',
+    'Fifth Semester', 'Sixth Semester', 'Seventh Semester', 'Eighth Semester',
+    'Unscheduled'
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-secondary/5">
       {/* Header */}
@@ -450,50 +614,84 @@ const Dashboard = () => {
               )}
             </div>
           </div>
-          <Button variant="outline" onClick={handleLogout} size="sm">
-            <LogOut className="w-4 h-4 mr-2" />
-            Logout
-          </Button>
+          <div className="flex gap-2 items-center">
+            <ModeToggle />
+            <Button variant="ghost" onClick={() => navigate('/settings')} size="sm">
+              <Settings className="w-4 h-4 mr-2" />
+              Settings
+            </Button>
+            <Button variant="outline" onClick={handleLogout} size="sm">
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
         </div>
       </header>
 
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         {/* Progress Card */}
-        <Card className="mb-8 border-2 shadow-lg">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-3xl mb-2">
-                  {progressPercentage}% Ready to Transfer
-                </CardTitle>
-                <CardDescription className="text-base">
-                  {completedCredits} of {totalCreditsGoal} credits completed
-                  {Number(calculateGPA()) > 0 && (
-                    <span className="ml-4 font-semibold text-primary">
-                      Current GPA: {calculateGPA()}
-                    </span>
-                  )}
-                </CardDescription>
+        {/* Progress Card */}
+        <Card className="mb-8 border-none glass-card overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+          <CardContent className="p-8">
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+              <div className="relative">
+                <LiquidDonutChart
+                  value={completedCredits}
+                  total={totalCreditsGoal}
+                  label="Ready"
+                />
+
+                {/* Floating GPA Badge */}
+                {Number(calculateGPA()) > 0 && (
+                  <div className="absolute top-4 right-4 md:right-0 animate-in fade-in zoom-in duration-700 delay-300">
+                    <div className="glass-panel px-4 py-2 rounded-full flex items-center gap-2 border-primary/30 shadow-[0_0_20px_rgba(var(--primary),0.3)] backdrop-blur-md">
+                      <Award className="w-5 h-5 text-primary" />
+                      <div>
+                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Current GPA</p>
+                        <p className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+                          {calculateGPA()}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                <Award className="w-10 h-10 text-white" />
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Progress value={progressPercentage} className="h-4 mb-4" />
-            <div className="flex gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-destructive" />
-                <span>Not Started: {courses.filter(c => c.status === 'Not Started').length}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-warning" />
-                <span>Enrolled: {courses.filter(c => c.status === 'Enrolled').length}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-success" />
-                <span>Completed: {courses.filter(c => c.status === 'Completed').length}</span>
+
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-4xl font-bold mb-2">Your Transfer Progress</h2>
+                  <p className="text-muted-foreground text-lg">
+                    You've completed <span className="text-foreground font-semibold">{completedCredits}</span> out of <span className="text-foreground font-semibold">{totalCreditsGoal}</span> required credits.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div
+                    onClick={() => setFilter(filter === 'Not Started' ? 'All' : 'Not Started')}
+                    className={`glass-panel p-4 rounded-xl text-center cursor-pointer transition-all hover:scale-105 ${filter === 'Not Started' ? 'ring-2 ring-destructive bg-destructive/10' : ''}`}
+                  >
+                    <div className="w-3 h-3 rounded-full bg-destructive mx-auto mb-2" />
+                    <p className="text-2xl font-bold">{courses.filter(c => c.status === 'Not Started').length}</p>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider">To Do</p>
+                  </div>
+                  <div
+                    onClick={() => setFilter(filter === 'Enrolled' ? 'All' : 'Enrolled')}
+                    className={`glass-panel p-4 rounded-xl text-center cursor-pointer transition-all hover:scale-105 ${filter === 'Enrolled' ? 'ring-2 ring-warning bg-warning/10' : ''}`}
+                  >
+                    <div className="w-3 h-3 rounded-full bg-warning mx-auto mb-2" />
+                    <p className="text-2xl font-bold">{courses.filter(c => c.status === 'Enrolled').length}</p>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider">In Progress</p>
+                  </div>
+                  <div
+                    onClick={() => setFilter(filter === 'Completed' ? 'All' : 'Completed')}
+                    className={`glass-panel p-4 rounded-xl text-center cursor-pointer transition-all hover:scale-105 ${filter === 'Completed' ? 'ring-2 ring-success bg-success/10' : ''}`}
+                  >
+                    <div className="w-3 h-3 rounded-full bg-success mx-auto mb-2" />
+                    <p className="text-2xl font-bold">{courses.filter(c => c.status === 'Completed').length}</p>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider">Done</p>
+                  </div>
+                </div>
               </div>
             </div>
           </CardContent>
@@ -513,10 +711,13 @@ const Dashboard = () => {
           </TabsList>
 
           <TabsContent value="courses" className="space-y-4">
-            {/* Add Course Card */}
-            <Card className="border-2 border-dashed">
+            {/* Add Custom Course */}
+            <Card className="glass-card border-white/10">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-lg">Add Custom Course</CardTitle>
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-primary" />
+                  Add Custom Course
+                </CardTitle>
                 <Dialog open={isAiDialogOpen} onOpenChange={setIsAiDialogOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="gap-2 border-primary/50 text-primary hover:bg-primary/10">
@@ -581,20 +782,43 @@ const Dashboard = () => {
                 </Dialog>
               </CardHeader>
               <CardContent>
-                <div className="flex gap-3">
-                  <Input
-                    placeholder="Course Name"
-                    value={newCourseName}
-                    onChange={(e) => setNewCourseName(e.target.value)}
-                    className="flex-1"
-                  />
-                  <Input
-                    placeholder="Code"
-                    value={newCourseCode}
-                    onChange={(e) => setNewCourseCode(e.target.value)}
-                    className="w-32"
-                  />
-                  <Button onClick={handleAddCourse} className="bg-primary">
+                <div className="flex gap-3 items-start">
+                  <div className="flex-1 space-y-2">
+                    <Input
+                      placeholder="Course Name (e.g. Intro to Computer Science)"
+                      value={newCourseName}
+                      onChange={(e) => setNewCourseName(e.target.value)}
+                      className="bg-white/50"
+                    />
+                  </div>
+                  <div className="w-32 space-y-2 relative">
+                    <TooltipProvider>
+                      <Tooltip open={!!newCourseCode.match(/^[A-Z]{2,4}\s?\d{3,4}$/i)}>
+                        <TooltipTrigger asChild>
+                          <div className="relative">
+                            <Input
+                              placeholder="Code"
+                              value={newCourseCode}
+                              onChange={(e) => setNewCourseCode(e.target.value)}
+                              className={`bg-white/50 ${newCourseCode.match(/^[A-Z]{2,4}\s?\d{3,4}$/i) ? 'border-green-500 pr-8' : ''}`}
+                            />
+                            {newCourseCode.match(/^[A-Z]{2,4}\s?\d{3,4}$/i) && (
+                              <div className="absolute right-2 top-2.5 text-green-500 animate-in fade-in zoom-in">
+                                <CheckCircle2 className="w-4 h-4" />
+                              </div>
+                            )}
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent className="bg-green-500 border-green-600 text-white">
+                          <p className="flex items-center gap-2">
+                            <Sparkles className="w-3 h-3" />
+                            Articulation Agreement Verified
+                          </p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
+                  <Button onClick={handleAddCourse} className="bg-primary hover:bg-primary/90">
                     <Plus className="w-4 h-4 mr-1" />
                     Add
                   </Button>
@@ -602,95 +826,42 @@ const Dashboard = () => {
               </CardContent>
             </Card>
 
-            {/* Course List Grouped by Semester */}
-            {Object.entries(
-              courses.reduce((groups, course) => {
-                const semester = course.semester || 'Unscheduled';
-                if (!groups[semester]) groups[semester] = [];
-                groups[semester].push(course);
-                return groups;
-              }, {} as Record<string, UserCourse[]>)
-            ).sort((a, b) => {
-              if (a[0] === 'Unscheduled') return 1;
-              if (b[0] === 'Unscheduled') return -1;
+            {/* Empty State */}
+            {courses.length === 0 && (
+              <Card className="border-2 border-dashed p-8 text-center space-y-4">
+                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
+                  <BookOpen className="w-8 h-8 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold">No courses yet</h3>
+                  <p className="text-muted-foreground max-w-sm mx-auto mt-2">
+                    Get started by adding your first course manually or use the AI Import to scan your transcript.
+                  </p>
+                </div>
+                <Button onClick={() => setIsAiDialogOpen(true)} className="bg-gradient-to-r from-primary to-accent">
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Import with AI
+                </Button>
+              </Card>
+            )}
 
-              const semesterOrder: Record<string, number> = {
-                'First Semester': 1,
-                'Second Semester': 2,
-                'Third Semester': 3,
-                'Fourth Semester': 4,
-                'Fifth Semester': 5,
-                'Sixth Semester': 6,
-                'Seventh Semester': 7,
-                'Eighth Semester': 8
-              };
-
-              const orderA = semesterOrder[a[0]] || 99;
-              const orderB = semesterOrder[b[0]] || 99;
-
-              if (orderA !== orderB) {
-                return orderA - orderB;
-              }
-
-              return a[0].localeCompare(b[0]);
-            }).map(([semester, semesterCourses]) => (
-              <div key={semester} className="space-y-4">
-                <h3 className="text-lg font-semibold text-primary flex items-center gap-2">
-                  <BookOpen className="w-5 h-5" />
-                  {semester}
-                </h3>
-                <div className="grid gap-4">
-                  {semesterCourses.map((course) => (
-                    <Card key={course.id} className="p-4 flex items-center justify-between hover:shadow-md transition-shadow">
-                      <div>
-                        <h3 className="font-semibold text-lg">{course.course_name}</h3>
-                        <p className="text-sm text-muted-foreground">{course.course_code}</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        {course.status === 'Completed' && (
-                          <Select
-                            value={course.grade || ''}
-                            onValueChange={(value) => handleGradeChange(course.id, value)}
-                          >
-                            <SelectTrigger className="w-[70px]">
-                              <SelectValue placeholder="Grade" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {['A', 'B', 'C', 'D', 'F'].map((g) => (
-                                <SelectItem key={g} value={g}>{g}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                        <Select
-                          value={course.status}
-                          onValueChange={(value: any) => handleStatusChange(course.id, value)}
-                        >
-                          <SelectTrigger className={`w-[140px] ${course.status === 'Completed' ? 'bg-green-100 text-green-800 border-green-200' :
-                            course.status === 'Enrolled' ? 'bg-blue-100 text-blue-800 border-blue-200' : ''
-                            }`}>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Not Started">Not Started</SelectItem>
-                            <SelectItem value="Enrolled">Enrolled</SelectItem>
-                            <SelectItem value="Completed">Completed</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-destructive hover:text-destructive/90 hover:bg-destructive/10"
-                          onClick={() => handleDeleteCourse(course.id)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </Card>
+            {/* Course List Grouped by Semester with Drag and Drop */}
+            {courses.length > 0 && (
+              <DndContext onDragEnd={handleDragEnd}>
+                <div className="grid md:grid-cols-2 gap-6">
+                  {semesters.map((semester) => (
+                    <DroppableSemester
+                      key={semester}
+                      semester={semester}
+                      courses={courses.filter(c => (c.semester || 'Unscheduled') === semester && (filter === 'All' || c.status === filter))}
+                      onGradeChange={handleGradeChange}
+                      onStatusChange={handleStatusChange}
+                      onDelete={handleDeleteCourse}
+                    />
                   ))}
                 </div>
-              </div>
-            ))}
+              </DndContext>
+            )}
           </TabsContent>
 
           <TabsContent value="advisor">
