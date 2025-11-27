@@ -127,6 +127,13 @@ const Auth = () => {
                 minLength={6}
                 className="border-2 focus:border-primary"
               />
+              {isLogin && (
+                <div className="text-right">
+                  <a href="/forgot-password" className="text-xs text-muted-foreground hover:text-primary transition-colors">
+                    Forgot Password?
+                  </a>
+                </div>
+              )}
             </div>
             <Button
               type="submit"

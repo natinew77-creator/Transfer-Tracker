@@ -11,13 +11,13 @@ import { Progress } from '@/components/ui/progress';
 import { ChevronRight, ChevronLeft, GraduationCap, Check } from 'lucide-react';
 
 const US_STATES = [
-  'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 
-  'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 
-  'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 
-  'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 
-  'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 
-  'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 
-  'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 
+  'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut',
+  'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa',
+  'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan',
+  'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire',
+  'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio',
+  'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota',
+  'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia',
   'Wisconsin', 'Wyoming'
 ];
 
@@ -95,23 +95,8 @@ const Onboarding = () => {
         completed: true,
       });
 
-      // Get default courses for selected major
-      const { data: courses } = await supabase
-        .from('courses')
-        .select('*')
-        .eq('major', major);
-
-      // Insert user courses
-      if (courses && courses.length > 0) {
-        const userCourses = courses.map(course => ({
-          user_id: session.user.id,
-          course_name: course.name,
-          course_code: course.code,
-          status: 'Not Started',
-        }));
-
-        await supabase.from('user_courses').insert(userCourses);
-      }
+      // Onboarding complete - no default courses added
+      // User will add them via AI import later
 
       toast({
         title: 'Setup Complete!',
@@ -239,7 +224,7 @@ const Onboarding = () => {
                 </Select>
                 {major && (
                   <p className="text-sm text-muted-foreground mt-2">
-                    We'll automatically add required courses for {major}.
+                    You can upload your transfer guide in the next step.
                   </p>
                 )}
               </div>
