@@ -114,7 +114,7 @@ const Index = () => {
       {/* Footer */}
       <footer className="border-t py-8">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>© 2024 Transfer Tracker. Built for community college students.</p>
+          <p>© 2025 Transfer Tracker. Built with ❤️ for students, by student.</p>
         </div>
       </footer>
     </div>
