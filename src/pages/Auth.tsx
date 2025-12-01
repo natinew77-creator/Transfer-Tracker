@@ -75,16 +75,16 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
-      <Card className="w-full max-w-md shadow-xl border-0">
-        <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center mb-2">
-            <GraduationCap className="w-8 h-8 text-white" />
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+      <Card className="w-full max-w-md border-slate-200 bg-white shadow-xl">
+        <CardHeader className="space-y-4 text-center">
+          <div className="mx-auto w-20 h-20 flex items-center justify-center mb-2">
+            <img src="/logo.png" alt="Transfer Tracker Logo" className="w-full h-full object-contain invert" />
           </div>
-          <CardTitle className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+          <CardTitle className="text-3xl font-bold tracking-tight text-slate-900">
             Transfer Tracker
           </CardTitle>
-          <CardDescription className="text-base">
+          <CardDescription className="text-base text-slate-500">
             {isLogin ? 'Welcome back! Sign in to continue.' : 'Start tracking your transfer journey.'}
           </CardDescription>
         </CardHeader>
@@ -92,19 +92,19 @@ const Auth = () => {
           <form onSubmit={handleAuth} className="space-y-4">
             {!isLogin && (
               <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
+                <Label htmlFor="fullName" className="text-slate-700">Full Name</Label>
                 <Input
                   id="fullName"
                   placeholder="John Doe"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required={!isLogin}
-                  className="border-2 focus:border-primary"
+                  className="bg-white border-slate-200 focus:border-blue-500 focus:ring-blue-500 text-slate-900"
                 />
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-slate-700">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -112,11 +112,11 @@ const Auth = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="border-2 focus:border-primary"
+                className="bg-white border-slate-200 focus:border-blue-500 focus:ring-blue-500"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-slate-700">Password</Label>
               <Input
                 id="password"
                 type="password"
@@ -125,11 +125,11 @@ const Auth = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                className="border-2 focus:border-primary"
+                className="bg-white border-slate-200 focus:border-blue-500 focus:ring-blue-500"
               />
               {isLogin && (
                 <div className="text-right">
-                  <a href="/forgot-password" className="text-xs text-muted-foreground hover:text-primary transition-colors">
+                  <a href="/forgot-password" className="text-xs text-blue-600 hover:text-blue-800 transition-colors font-medium">
                     Forgot Password?
                   </a>
                 </div>
@@ -137,7 +137,7 @@ const Auth = () => {
             </div>
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-all"
+              className="w-full bg-blue-600 text-white hover:bg-blue-700 font-bold h-11 shadow-md hover:shadow-lg transition-all"
               disabled={loading}
             >
               {loading ? (
@@ -151,11 +151,48 @@ const Auth = () => {
                 'Create Account'
               )}
             </Button>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-slate-200" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-2 text-slate-500">Or continue with</span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium h-11 shadow-sm"
+              onClick={async () => {
+                try {
+                  const { error } = await supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                      redirectTo: `${window.location.origin}/dashboard`,
+                    },
+                  });
+                  if (error) throw error;
+                } catch (error: any) {
+                  toast({
+                    title: "Error",
+                    description: error.message,
+                    variant: "destructive",
+                  });
+                }
+              }}
+            >
+              <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
+                <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
+              </svg>
+              Google
+            </Button>
           </form>
           <div className="mt-6 text-center">
             <button
               onClick={() => setIsLogin(!isLogin)}
-              className="text-sm text-muted-foreground hover:text-primary transition-colors"
+              className="text-sm text-slate-500 hover:text-blue-600 transition-colors font-medium"
             >
               {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
             </button>

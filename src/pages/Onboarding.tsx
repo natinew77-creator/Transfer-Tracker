@@ -136,8 +136,8 @@ const Onboarding = () => {
         <CardHeader className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center">
-                <GraduationCap className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden border border-white/10">
+                <img src="/logo.jpg" alt="Transfer Tracker Logo" className="w-full h-full object-cover" />
               </div>
               <div>
                 <CardTitle className="text-2xl">Smart Setup</CardTitle>

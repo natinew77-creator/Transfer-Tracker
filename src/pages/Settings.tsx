@@ -6,9 +6,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Save, User, ArrowLeft, GraduationCap, Shield, Lock, Smartphone, Download, FileText, Target, AlertTriangle } from 'lucide-react';
+import { Loader2, Save, User, ArrowLeft, GraduationCap, Shield, Lock, Download, FileText, Target, AlertTriangle } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import { AnimatePresence, motion } from 'framer-motion';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const Settings = () => {
     const navigate = useNavigate();
@@ -127,43 +138,211 @@ const Settings = () => {
         }
     };
 
-    const handleDownloadPDF = () => {
-        const doc = new jsPDF();
+    const handleDeleteAccount = async () => {
+        if (!userId) return;
+        setLoading(true);
+        try {
+            // Delete user data from public tables
+            // Note: We cannot delete from auth.users from the client without an admin function.
+            // We will delete all personal data we can access.
 
-        // Header
-        doc.setFontSize(20);
-        doc.setTextColor(40, 40, 40);
-        doc.text('Transfer Tracker Plan', 20, 20);
+            // 1. Delete tasks
+            await supabase.from('tasks').delete().eq('user_id', userId);
 
-        doc.setFontSize(12);
-        doc.setTextColor(100, 100, 100);
-        doc.text(`Generated for: ${fullName}`, 20, 30);
-        doc.text(`Target: ${targetUniversity}`, 20, 36);
-        doc.text(`Major: ${major}`, 20, 42);
+            // 2. Delete courses
+            await supabase.from('user_courses').delete().eq('user_id', userId);
 
-        // Content
-        doc.setFontSize(14);
-        doc.setTextColor(0, 0, 0);
-        doc.text('Transfer Goals', 20, 55);
+            // 3. Delete chat sessions (messages cascade)
+            await supabase.from('chat_sessions').delete().eq('user_id', userId);
 
-        doc.setFontSize(10);
-        doc.text(`Community College: ${communityCollege}`, 20, 65);
-        doc.text(`Required Credits: ${requiredCredits}`, 20, 70);
+            // 4. Delete onboarding data
+            await supabase.from('onboarding_data').delete().eq('user_id', userId);
 
-        doc.setDrawColor(200, 200, 200);
-        doc.line(20, 75, 190, 75);
+            // 5. Delete profile
+            await supabase.from('profiles').delete().eq('id', userId);
 
-        doc.setFontSize(10);
-        doc.setTextColor(150, 150, 150);
-        doc.text('This document is a summary of your current transfer plan.', 20, 85);
-        doc.text('Visit transfer-tracker.com for real-time updates.', 20, 90);
+            // Sign out
+            await supabase.auth.signOut();
 
-        doc.save('transfer-plan.pdf');
+            toast({
+                title: 'Account deleted',
+                description: 'Your account data has been removed.',
+            });
+            navigate('/auth');
+        } catch (error: any) {
+            console.error('Error deleting account:', error);
+            toast({
+                title: 'Error deleting account',
+                description: 'Please contact support if this persists.',
+                variant: 'destructive',
+            });
+            setLoading(false);
+        }
+    };
 
-        toast({
-            title: 'Download Started',
-            description: 'Your transfer plan PDF is being generated.',
-        });
+    const handleDownloadPDF = async () => {
+        setSaving(true);
+        try {
+            if (!userId) return;
+
+            // Fetch Courses
+            const { data: courses } = await supabase
+                .from('user_courses')
+                .select('*')
+                .eq('user_id', userId)
+                .order('semester', { ascending: true });
+
+            const doc = new jsPDF();
+            let yPos = 20;
+
+            // Header
+            doc.setFontSize(22);
+            doc.setTextColor(30, 58, 138); // Blue-900
+            doc.text('Transfer Tracker Plan', 20, yPos);
+            yPos += 10;
+
+            doc.setFontSize(12);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Generated for: ${fullName}`, 20, yPos);
+            yPos += 6;
+            doc.text(`Target: ${targetUniversity}`, 20, yPos);
+            yPos += 6;
+            doc.text(`Major: ${major}`, 20, yPos);
+            yPos += 15;
+
+            // Transfer Goals Section
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
+            doc.text('Transfer Goals', 20, yPos);
+            yPos += 8;
+
+            doc.setFontSize(11);
+            doc.setTextColor(60, 60, 60);
+            doc.text(`Current College: ${communityCollege}`, 20, yPos);
+            yPos += 6;
+            doc.text(`Required Credits: ${requiredCredits}`, 20, yPos);
+            yPos += 6;
+            doc.text(`Target GPA: ${targetGpa}`, 20, yPos);
+            yPos += 10;
+
+            doc.setDrawColor(200, 200, 200);
+            doc.line(20, yPos, 190, yPos);
+            yPos += 15;
+
+            // Course Plan Section
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
+            doc.text('Your Course Plan', 20, yPos);
+            yPos += 10;
+
+            if (courses && courses.length > 0) {
+                const semesters = ['First Semester', 'Second Semester', 'Third Semester', 'Fourth Semester'];
+                const groupedCourses: Record<string, any[]> = {};
+
+                courses.forEach(course => {
+                    const sem = course.semester || 'Unscheduled';
+                    if (!groupedCourses[sem]) groupedCourses[sem] = [];
+                    groupedCourses[sem].push(course);
+                });
+
+                // Order semesters
+                const sortedSemesters = Object.keys(groupedCourses).sort((a, b) => {
+                    const aIndex = semesters.indexOf(a);
+                    const bIndex = semesters.indexOf(b);
+                    if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+                    if (aIndex !== -1) return -1;
+                    if (bIndex !== -1) return 1;
+                    return a.localeCompare(b);
+                });
+
+                sortedSemesters.forEach(semester => {
+                    // Check for page break
+                    if (yPos > 250) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+
+                    doc.setFontSize(13);
+                    doc.setTextColor(30, 58, 138); // Blue-900
+                    doc.text(semester, 20, yPos);
+                    yPos += 8;
+
+                    doc.setFontSize(10);
+                    doc.setTextColor(60, 60, 60);
+
+                    groupedCourses[semester].forEach((course: any) => {
+                        const statusSymbol = course.status === 'Completed' ? '[x]' : course.status === 'Enrolled' ? '[~]' : '[ ]';
+                        const gradeText = course.grade ? ` - Grade: ${course.grade}` : '';
+                        const creditsText = course.credits ? `(${course.credits} cr)` : '';
+
+                        doc.text(`${statusSymbol} ${course.course_code}: ${course.course_name} ${creditsText}${gradeText}`, 25, yPos);
+                        yPos += 6;
+                    });
+                    yPos += 6;
+                });
+            } else {
+                doc.setFontSize(11);
+                doc.setTextColor(100, 100, 100);
+                doc.text('No courses added yet. Go to the Courses page to build your plan.', 20, yPos);
+                yPos += 10;
+            }
+
+            yPos += 10;
+            doc.setDrawColor(200, 200, 200);
+            doc.line(20, yPos, 190, yPos);
+            yPos += 15;
+
+            // Suggestions Section
+            if (yPos > 240) {
+                doc.addPage();
+                yPos = 20;
+            }
+
+            doc.setFontSize(16);
+            doc.setTextColor(0, 0, 0);
+            doc.text('Suggestions & Next Steps', 20, yPos);
+            yPos += 10;
+
+            doc.setFontSize(11);
+            doc.setTextColor(60, 60, 60);
+            const suggestions = [
+                '• Regularly check with your advisor to ensure these courses transfer.',
+                '• Aim to maintain a GPA above your target to increase admission chances.',
+                '• Complete your English and Math requirements early.',
+                '• Save syllabi for all completed courses in case they are needed for review.',
+                '• Apply to your target university at least 6 months before the deadline.'
+            ];
+
+            suggestions.forEach(suggestion => {
+                doc.text(suggestion, 20, yPos);
+                yPos += 7;
+            });
+
+            // Footer
+            const pageCount = (doc as any).internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.setTextColor(150, 150, 150);
+                doc.text(`Page ${i} of ${pageCount} - Generated by Transfer Tracker`, 105, 290, { align: 'center' });
+            }
+
+            doc.save('transfer-plan.pdf');
+
+            toast({
+                title: 'Download Complete',
+                description: 'Your transfer plan has been downloaded.',
+            });
+        } catch (error: any) {
+            console.error('Error generating PDF:', error);
+            toast({
+                title: 'Error',
+                description: 'Failed to generate PDF. Please try again.',
+                variant: 'destructive',
+            });
+        } finally {
+            setSaving(false);
+        }
     };
 
     if (loading) {
@@ -175,249 +354,247 @@ const Settings = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-secondary/5 p-4 md:p-8">
-            <div className="max-w-2xl mx-auto space-y-6">
-                <Button variant="ghost" onClick={() => navigate('/dashboard')} className="gap-2 pl-0 hover:bg-transparent hover:text-primary">
-                    <ArrowLeft className="w-4 h-4" /> Back to Dashboard
-                </Button>
-
-                <div className="flex items-center gap-3 mb-8">
-                    <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center">
-                        <User className="w-6 h-6 text-white" />
+        <div className="flex min-h-screen bg-transparent">
+            <main className="flex-1 p-8">
+                <div className="max-w-4xl mx-auto space-y-6">
+                    <div className="mb-8">
+                        <h1 className="text-3xl font-bold text-slate-900">Settings</h1>
+                        <p className="text-slate-500 mt-1">Manage your profile and transfer goals.</p>
                     </div>
-                    <div>
-                        <h1 className="text-3xl font-bold">Settings</h1>
-                        <p className="text-muted-foreground">Manage your profile and transfer goals</p>
-                    </div>
-                </div>
 
-                <form onSubmit={handleSave} className="space-y-6">
-                    {/* Personal Info Card */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Personal Information</CardTitle>
-                            <CardDescription>Update your personal details</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="email">Email</Label>
-                                <Input id="email" value={email} disabled className="bg-muted" />
-                                <p className="text-xs text-muted-foreground">Email cannot be changed.</p>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="fullName">Full Name</Label>
-                                <Input
-                                    id="fullName"
-                                    value={fullName}
-                                    onChange={(e) => handleInputChange(setFullName, e.target.value)}
-                                    placeholder="Your Name"
-                                />
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Transfer Goals Card */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Transfer Goals</CardTitle>
-                            <CardDescription>Update your academic targets</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="grid md:grid-cols-2 gap-4">
+                    <form onSubmit={handleSave} className="space-y-6">
+                        {/* Personal Info Card */}
+                        <Card className="liquid-glass border-none">
+                            <CardHeader>
+                                <CardTitle className="text-slate-900">Personal Information</CardTitle>
+                                <CardDescription className="text-slate-500">Update your personal details</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="college">Current College</Label>
+                                    <Label htmlFor="email" className="text-slate-700">Email</Label>
+                                    <Input id="email" value={email} disabled className="bg-slate-50/50 border-slate-300 text-slate-500" />
+                                    <p className="text-xs text-slate-400">Email cannot be changed.</p>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="fullName" className="text-slate-700">Full Name</Label>
                                     <Input
-                                        id="college"
-                                        value={communityCollege}
-                                        onChange={(e) => handleInputChange(setCommunityCollege, e.target.value)}
-                                        placeholder="e.g. Montgomery College"
+                                        id="fullName"
+                                        value={fullName}
+                                        onChange={(e) => handleInputChange(setFullName, e.target.value)}
+                                        placeholder="Your Name"
+                                        className="bg-white/80 border-slate-300 text-slate-900 focus:border-blue-500 focus:ring-blue-500"
                                     />
                                 </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Transfer Goals Card */}
+                        <Card className="liquid-glass border-none">
+                            <CardHeader>
+                                <CardTitle className="text-slate-900">Transfer Goals</CardTitle>
+                                <CardDescription className="text-slate-500">Update your academic targets</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="college" className="text-slate-700">Current College</Label>
+                                        <Input
+                                            id="college"
+                                            value={communityCollege}
+                                            onChange={(e) => handleInputChange(setCommunityCollege, e.target.value)}
+                                            placeholder="e.g. Montgomery College"
+                                            className="bg-white/80 border-slate-300 text-slate-900 focus:border-blue-500 focus:ring-blue-500"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="university" className="text-slate-700">Target University</Label>
+                                        <Input
+                                            id="university"
+                                            value={targetUniversity}
+                                            onChange={(e) => handleInputChange(setTargetUniversity, e.target.value)}
+                                            placeholder="e.g. UMD"
+                                            className="bg-white/80 border-slate-300 text-slate-900 focus:border-blue-500 focus:ring-blue-500"
+                                        />
+                                    </div>
+                                </div>
+
                                 <div className="space-y-2">
-                                    <Label htmlFor="university">Target University</Label>
+                                    <Label htmlFor="major" className="text-slate-700">Major</Label>
                                     <Input
-                                        id="university"
-                                        value={targetUniversity}
-                                        onChange={(e) => handleInputChange(setTargetUniversity, e.target.value)}
-                                        placeholder="e.g. UMD"
+                                        id="major"
+                                        value={major}
+                                        onChange={(e) => handleInputChange(setMajor, e.target.value)}
+                                        placeholder="e.g. Computer Science"
+                                        className="bg-white/80 border-slate-300 text-slate-900 focus:border-blue-500 focus:ring-blue-500"
                                     />
                                 </div>
-                            </div>
 
-                            <div className="space-y-2">
-                                <Label htmlFor="major">Major</Label>
-                                <Input
-                                    id="major"
-                                    value={major}
-                                    onChange={(e) => handleInputChange(setMajor, e.target.value)}
-                                    placeholder="e.g. Computer Science"
-                                />
-                            </div>
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="credits" className="text-slate-700">Total Credits Required</Label>
+                                        <div className="relative">
+                                            <GraduationCap className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                                            <Input
+                                                id="credits"
+                                                type="number"
+                                                value={requiredCredits}
+                                                onChange={(e) => handleInputChange(setRequiredCredits, e.target.value)}
+                                                className="pl-9 bg-white/80 border-slate-300 text-slate-900 focus:border-blue-500 focus:ring-blue-500"
+                                                placeholder="60"
+                                            />
+                                        </div>
+                                        <p className="text-xs text-slate-400">Usually 60 credits for an Associate's degree.</p>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="gpa" className="text-slate-700">Target GPA</Label>
+                                        <div className="relative">
+                                            <Target className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                                            <Input
+                                                id="gpa"
+                                                type="number"
+                                                step="0.1"
+                                                value={targetGpa}
+                                                onChange={(e) => handleInputChange(setTargetGpa, e.target.value)}
+                                                className="pl-9 bg-white/80 border-slate-300 text-slate-900 focus:border-blue-500 focus:ring-blue-500"
+                                                placeholder="3.5"
+                                            />
+                                        </div>
+                                        <p className="text-xs text-slate-400">Your goal for transfer admission.</p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
 
-                            <div className="grid md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="credits">Total Credits Required</Label>
-                                    <div className="relative">
-                                        <GraduationCap className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                                        <Input
-                                            id="credits"
-                                            type="number"
-                                            value={requiredCredits}
-                                            onChange={(e) => handleInputChange(setRequiredCredits, e.target.value)}
-                                            className="pl-9"
-                                            placeholder="60"
-                                        />
+                        {/* Security Settings */}
+                        <Card className="liquid-glass border-none">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-slate-900">
+                                    <Shield className="w-5 h-5 text-blue-600" />
+                                    Security
+                                </CardTitle>
+                                <CardDescription className="text-slate-500">Manage your account security</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-white/50">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 rounded-full bg-blue-100 text-blue-600">
+                                            <Lock className="w-4 h-4" />
+                                        </div>
+                                        <div>
+                                            <p className="font-medium text-slate-900">Password</p>
+                                            <p className="text-sm text-slate-500">Last changed 3 months ago</p>
+                                        </div>
                                     </div>
-                                    <p className="text-xs text-muted-foreground">Usually 60 credits for an Associate's degree.</p>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="gpa">Target GPA</Label>
-                                    <div className="relative">
-                                        <Target className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                                        <Input
-                                            id="gpa"
-                                            type="number"
-                                            step="0.1"
-                                            value={targetGpa}
-                                            onChange={(e) => handleInputChange(setTargetGpa, e.target.value)}
-                                            className="pl-9"
-                                            placeholder="3.5"
-                                        />
-                                    </div>
-                                    <p className="text-xs text-muted-foreground">Your goal for transfer admission.</p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Security Settings */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Shield className="w-5 h-5 text-primary" />
-                                Security
-                            </CardTitle>
-                            <CardDescription>Manage your account security</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="flex items-center justify-between p-4 rounded-lg border bg-card/50">
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-full bg-primary/10 text-primary">
-                                        <Lock className="w-4 h-4" />
-                                    </div>
-                                    <div>
-                                        <p className="font-medium">Password</p>
-                                        <p className="text-sm text-muted-foreground">Last changed 3 months ago</p>
-                                    </div>
-                                </div>
-                                <Button variant="outline" size="sm" onClick={() => navigate('/reset-password')}>
-                                    Change
-                                </Button>
-                            </div>
-                            <div className="flex items-center justify-between p-4 rounded-lg border bg-card/50">
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-full bg-primary/10 text-primary">
-                                        <Smartphone className="w-4 h-4" />
-                                    </div>
-                                    <div>
-                                        <p className="font-medium">Two-Factor Authentication</p>
-                                        <p className="text-sm text-muted-foreground">Add an extra layer of security</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xs text-muted-foreground">Coming Soon</span>
-                                    <Button variant="outline" size="sm" disabled>
-                                        Enable
+                                    <Button type="button" variant="outline" size="sm" onClick={() => navigate('/reset-password')} className="bg-white border-slate-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200">
+                                        Change
                                     </Button>
                                 </div>
-                            </div>
-                        </CardContent>
-                    </Card>
+                            </CardContent>
+                        </Card>
 
-                    {/* Export Data */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Download className="w-5 h-5 text-primary" />
-                                Export Data
-                            </CardTitle>
-                            <CardDescription>Download your transfer plan</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="w-full h-auto py-4 justify-start gap-4 hover:bg-primary/5 border-primary/20"
-                                onClick={handleDownloadPDF}
-                            >
-                                <div className="p-2 rounded-full bg-primary/10 text-primary">
-                                    <FileText className="w-5 h-5" />
-                                </div>
-                                <div className="text-left">
-                                    <p className="font-semibold">Download Transfer Plan (PDF)</p>
-                                    <p className="text-xs text-muted-foreground">Includes your course list, GPA, and timeline.</p>
-                                </div>
-                            </Button>
-                        </CardContent>
-                    </Card>
-
-                    {/* Danger Zone */}
-                    <Card className="border-destructive/20">
-                        <CardHeader>
-                            <CardTitle className="text-destructive flex items-center gap-2">
-                                <AlertTriangle className="w-5 h-5" />
-                                Danger Zone
-                            </CardTitle>
-                            <CardDescription>Irreversible account actions</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="flex items-center justify-between p-4 rounded-lg border border-destructive/20 bg-destructive/5">
-                                <div>
-                                    <p className="font-medium text-destructive">Delete Account</p>
-                                    <p className="text-sm text-muted-foreground">Permanently delete your account and all data.</p>
-                                </div>
-                                <Button variant="destructive" size="sm">
-                                    Delete Account
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Sticky Save Bar */}
-                    <AnimatePresence>
-                        {isDirty && (
-                            <motion.div
-                                initial={{ y: 100, opacity: 0 }}
-                                animate={{ y: 0, opacity: 1 }}
-                                exit={{ y: 100, opacity: 0 }}
-                                className="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-50"
-                            >
-                                <div className="glass-panel p-4 rounded-2xl flex items-center justify-between shadow-2xl border-primary/20">
-                                    <p className="text-sm font-medium pl-2">Unsaved changes</p>
-                                    <div className="flex gap-2">
-                                        <Button type="button" variant="ghost" size="sm" onClick={() => window.location.reload()}>
-                                            Reset
-                                        </Button>
-                                        <Button type="submit" disabled={saving} className="bg-primary text-primary-foreground shadow-lg hover:shadow-primary/25">
-                                            {saving ? (
-                                                <>
-                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                    Saving...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Save className="mr-2 h-4 w-4" />
-                                                    Save Changes
-                                                </>
-                                            )}
-                                        </Button>
+                        {/* Export Data */}
+                        <Card className="liquid-glass border-none">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-slate-900">
+                                    <Download className="w-5 h-5 text-blue-600" />
+                                    Export Data
+                                </CardTitle>
+                                <CardDescription className="text-slate-500">Download your transfer plan</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full h-auto py-4 justify-start gap-4 bg-white/50 hover:bg-blue-50/50 border-slate-200 hover:border-blue-200 transition-all group"
+                                    onClick={handleDownloadPDF}
+                                >
+                                    <div className="p-2 rounded-full bg-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                        <FileText className="w-5 h-5" />
                                     </div>
+                                    <div className="text-left">
+                                        <p className="font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">Download Transfer Plan (PDF)</p>
+                                        <p className="text-xs text-slate-500 group-hover:text-blue-600/80 transition-colors">Includes your course list, GPA, and timeline.</p>
+                                    </div>
+                                </Button>
+                            </CardContent>
+                        </Card>
+
+                        {/* Danger Zone */}
+                        <Card className="border-red-200 bg-white shadow-sm">
+                            <CardHeader>
+                                <CardTitle className="text-red-600 flex items-center gap-2">
+                                    <AlertTriangle className="w-5 h-5" />
+                                    Danger Zone
+                                </CardTitle>
+                                <CardDescription className="text-slate-500">Irreversible account actions</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="flex items-center justify-between p-4 rounded-lg border border-red-100 bg-red-50">
+                                    <div>
+                                        <p className="font-medium text-red-700">Delete Account</p>
+                                        <p className="text-sm text-red-600/80">Permanently delete your account and all data.</p>
+                                    </div>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button type="button" variant="destructive" size="sm" className="bg-red-600 hover:bg-red-700">
+                                                Delete Account
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent className="bg-white">
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle className="text-red-600">Are you absolutely sure?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    This action cannot be undone. This will permanently delete your account and remove your data from our servers.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={handleDeleteAccount} className="bg-red-600 hover:bg-red-700 text-white">
+                                                    Yes, delete my account
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
                                 </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </form>
-            </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Sticky Save Bar */}
+                        <AnimatePresence>
+                            {isDirty && (
+                                <motion.div
+                                    initial={{ y: 100, opacity: 0 }}
+                                    animate={{ y: 0, opacity: 1 }}
+                                    exit={{ y: 100, opacity: 0 }}
+                                    className="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-50"
+                                >
+                                    <div className="bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between shadow-2xl border border-slate-800">
+                                        <p className="text-sm font-medium pl-2">Unsaved changes</p>
+                                        <div className="flex gap-2">
+                                            <Button type="button" variant="ghost" size="sm" onClick={() => window.location.reload()} className="text-slate-300 hover:text-white hover:bg-slate-800">
+                                                Reset
+                                            </Button>
+                                            <Button type="submit" disabled={saving} className="bg-blue-600 text-white hover:bg-blue-700 shadow-lg">
+                                                {saving ? (
+                                                    <>
+                                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                        Saving...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <Save className="mr-2 h-4 w-4" />
+                                                        Save Changes
+                                                    </>
+                                                )}
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </form>
+                </div>
+            </main>
         </div>
     );
 };

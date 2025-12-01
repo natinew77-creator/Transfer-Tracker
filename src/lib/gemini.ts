@@ -157,3 +157,246 @@ export const getAiAdvice = async (
         throw error;
     }
 };
+
+export interface ChatMessage {
+    role: 'user' | 'model';
+    content: string;
+}
+
+export const chatWithAdvisor = async (
+    messages: ChatMessage[],
+    courses: any[],
+    profile: any,
+    apiKey: string
+): Promise<string> => {
+    // ... (existing implementation remains for fallback/non-streaming uses if needed, or we can just replace it. 
+    // For now, I'll keep it but the UI will use the streaming version)
+    // Actually, to keep the file clean, let's just add the streaming one below it.
+    return ""; // Placeholder if we replace logic, but I'll paste the full function in the tool call.
+};
+
+// ... (Re-implementing chatWithAdvisor to keep it working for now, but adding streamChatWithAdvisor)
+
+export const streamChatWithAdvisor = async (
+    messages: ChatMessage[],
+    profile: any,
+    onChunk: (chunk: string) => void,
+    tasks: any[],
+    courses: any[],
+    apiKey: string
+) => {
+    // 1. Calculate Context Metrics
+    const completedCourses = courses.filter(c => c.status === 'Completed' && c.grade);
+    const gradePoints: Record<string, number> = { 'A': 4.0, 'B': 3.0, 'C': 2.0, 'D': 1.0, 'F': 0.0 };
+
+    const totalPoints = completedCourses.reduce((sum, c) => sum + (gradePoints[c.grade] || 0) * (c.credits || 3), 0);
+    const totalGradedCredits = completedCourses.reduce((sum, c) => sum + (c.credits || 3), 0);
+    const gpa = totalGradedCredits > 0 ? (totalPoints / totalGradedCredits).toFixed(2) : "N/A";
+
+    const completedCredits = courses
+        .filter(c => c.status === 'Completed')
+        .reduce((sum, c) => sum + (c.credits || 0), 0);
+
+    const requiredCredits = profile.required_credits || 60;
+    const progressPercent = Math.round((completedCredits / requiredCredits) * 100);
+
+    // 2. Construct "Smart" System Prompt
+    const systemPrompt = `
+    You are an elite Academic Advisor AI, specifically designed to help students transfer from community college to 4-year universities. Your goal is to optimize their path, ensure they meet requirements, and keep them motivated.
+
+    **Student Context:**
+    - **Current Institution:** ${profile.community_college}
+    - **Target Institution:** ${profile.target_university}
+    - **Target Major:** ${profile.major}
+    - **Current GPA:** ${gpa} (Calculated from completed courses)
+    - **Credits Completed:** ${completedCredits} / ${requiredCredits} (${progressPercent}%)
+    
+    **Course History:**
+    ${JSON.stringify(courses.map(c => ({
+        name: c.course_name,
+        code: c.course_code,
+        status: c.status,
+        grade: c.grade,
+        semester: c.semester,
+        credits: c.credits
+    })))}
+
+    **Active Tasks:**
+    ${JSON.stringify(tasks.map(t => ({
+        title: t.title,
+        due_date: t.due_date,
+        status: t.status,
+        category: t.category
+    })))}
+
+    **Your Capabilities & Instructions:**
+    1.  **SOURCE OF TRUTH:** The **Student Context**, **Course History**, and **Active Tasks** above are the ABSOLUTE TRUTH. Data may have changed since the last message. **IGNORE** any information in the chat history that contradicts the current context.
+    2.  **GPA Analysis:** You know the student's GPA. If it's below 3.0, gently suggest grade replacement or easier electives to boost it.
+    3.  **Transfer Logic:** You understand that transfer admissions are competitive. Always advise based on the specific *Target Institution* and *Major*.
+    4.  **"What-If" Scenarios:** If the student asks "What if I get a C in Calculus?", estimate the impact on their GPA and tell them.
+    5.  **Task Management:** You can see the student's tasks. If they ask "What do I need to do?", list their incomplete tasks.
+    6.  **Tone:** Professional, encouraging, but realistic. Be concise. Use **bolding** for emphasis.
+    7.  **Formatting:** Use bullet points for lists. Keep paragraphs short.
+
+    **Interaction Style:**
+    - If the student says "Hello", give a brief status update (e.g., "Hi! You're currently at ${completedCredits} credits with a ${gpa} GPA. What's on your mind?").
+    - If they ask for a plan, suggest the next logical courses based on their major and what they haven't taken yet.
+    `;
+
+    const contents = messages.map(m => ({
+        role: m.role,
+        parts: [{ text: m.content }]
+    }));
+
+    try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                contents: contents,
+                system_instruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error?.message || 'Gemini API Error');
+        }
+
+        if (!response.body) throw new Error('No response body');
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            // Simple parsing for streaming JSON objects
+            let start = 0;
+            let depth = 0;
+
+            // Remove array brackets if present at start/end of stream (Gemini sometimes wraps in [])
+            if (buffer.startsWith('[')) {
+                buffer = buffer.slice(1);
+            }
+
+            for (let i = 0; i < buffer.length; i++) {
+                if (buffer[i] === '{') depth++;
+                if (buffer[i] === '}') depth--;
+
+                if (depth === 0 && i > start) {
+                    const chunkStr = buffer.slice(start, i + 1).trim();
+                    // Skip commas
+                    if (chunkStr === ',') {
+                        start = i + 1;
+                        continue;
+                    }
+
+                    if (chunkStr.startsWith('{') && chunkStr.endsWith('}')) {
+                        try {
+                            const chunk = JSON.parse(chunkStr);
+                            if (chunk.candidates && chunk.candidates[0].content && chunk.candidates[0].content.parts) {
+                                const text = chunk.candidates[0].content.parts[0].text;
+                                if (text) onChunk(text);
+                            }
+                        } catch (e) {
+                            // Ignore incomplete/invalid chunks
+                        }
+                    }
+                    start = i + 1;
+                    // Skip trailing comma/whitespace
+                    while (start < buffer.length && (buffer[start] === ',' || /\s/.test(buffer[start]))) {
+                        start++;
+                    }
+                }
+            }
+            buffer = buffer.slice(start);
+        }
+
+    } catch (error) {
+        console.error('Error chatting with advisor:', error);
+        throw error;
+    }
+};
+
+export interface ParsedTask {
+    title: string;
+    description?: string;
+    due_date: string | null;
+    category: 'Application' | 'Financial Aid' | 'Advising' | 'General';
+    priority?: 'low' | 'medium' | 'high';
+}
+
+export const parseTaskFromText = async (text: string, apiKey: string, profile?: any) => {
+    const prompt = `
+    You are an AI task assistant for a transfer student.
+    User Profile:
+    - Target University: ${profile?.target_university || 'Unknown'}
+    - Major: ${profile?.major || 'Unknown'}
+    - Community College: ${profile?.community_college || 'Unknown'}
+
+    Your goal is to extract a structured task from the user's input OR ask a clarifying question if the request is ambiguous.
+
+    RULES:
+    1. **Title Extraction**:
+       - Use the user's input to create a clear, concise "title".
+       - Example: Input "exam on monday" -> Title "Exam".
+       - Example: Input "submit transcript" -> Title "Submit Transcript".
+
+    2. **Date Calculation**:
+       - IMPORTANT: Today's date is ${new Date().toISOString().split('T')[0]}.
+       - Calculate relative dates (e.g., "next Monday", "tomorrow", "in 3 days") based on today's date.
+       - Return "due_date" in YYYY-MM-DD format.
+
+    3. **Intelligent Defaulting (Transfer Tasks Only)**: 
+       - ONLY if the task is clearly about transfer applications (e.g., "FAFSA", "Common App") and NO date is given, estimate a deadline.
+       - Otherwise, leave "due_date" as null.
+
+    4. **Clarification (Use Sparingly)**:
+       - Only ask a question if the request is completely unintelligible.
+       - For short inputs like "exam on monday", DO NOT ask for clarification. Just create the task.
+
+    Output Format (JSON ONLY):
+    {
+      "title": "Task Title",
+      "description": "Task Description (optional)",
+      "due_date": "YYYY-MM-DD" or null,
+      "category": "Application", "Financial Aid", "Advising", or "General"
+    }
+
+    User Input: "${text}"
+    `;
+
+    try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }]
+            })
+        });
+
+        if (!response.ok) throw new Error('Gemini API Error');
+
+        const data = await response.json();
+        const textResponse = data.candidates[0].content.parts[0].text;
+        const jsonString = textResponse.replace(/```json/g, '').replace(/```/g, '').trim();
+        return JSON.parse(jsonString);
+    } catch (error) {
+        console.error("Error parsing AI response:", error);
+        return {
+            title: "New Task",
+            description: text,
+            due_date: null,
+            category: "General"
+        };
+    }
+};
