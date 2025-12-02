@@ -27,6 +27,8 @@ import Header from "./components/Header";
 
 const queryClient = new QueryClient();
 
+import { GlobalReminder } from "./components/GlobalReminder";
+
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -39,6 +41,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="flex bg-gradient-to-br from-slate-50 to-blue-50/50 min-h-screen font-sans relative">
+      <GlobalReminder />
       <Sidebar isCollapsed={isSidebarCollapsed} toggleSidebar={() => setIsSidebarCollapsed(!isSidebarCollapsed)} />
       <div className={`flex-1 flex flex-col transition-all duration-300 ${isSidebarCollapsed ? 'ml-28' : 'ml-72'}`}>
         <Header />

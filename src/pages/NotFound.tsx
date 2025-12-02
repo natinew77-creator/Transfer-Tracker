@@ -23,7 +23,10 @@ const NotFound = () => {
           <Button variant="outline" onClick={() => navigate(-1)}>
             Go Back
           </Button>
-          <Button onClick={() => navigate('/')}>
+          <Button
+            onClick={() => navigate('/')}
+            className="liquid-glass rounded-full px-6 py-2 text-slate-600 hover:text-slate-900 border-0"
+          >
             Back to Home
           </Button>
         </div>

@@ -34,7 +34,7 @@ const Landing = () => {
                     <Button variant="ghost" onClick={() => navigate('/auth')} className="text-slate-600 hover:text-slate-900 hover:bg-slate-100">Sign In</Button>
                     <Button
                         onClick={() => navigate('/auth')}
-                        className="bg-blue-600 text-white hover:bg-blue-700 rounded-full px-6 font-medium shadow-sm hover:shadow-md transition-all"
+                        className="liquid-button px-6 font-medium"
                     >
                         Get Started
                     </Button>
@@ -64,7 +64,7 @@ const Landing = () => {
                         <Button
                             size="lg"
                             onClick={() => navigate('/auth')}
-                            className="bg-blue-600 text-white hover:bg-blue-700 text-lg h-16 px-10 rounded-full font-semibold tracking-tight shadow-lg hover:shadow-xl transition-all"
+                            className="liquid-button text-lg h-16 px-10 font-semibold tracking-tight"
                         >
                             Start Tracking Free <ArrowRight className="ml-2 w-5 h-5" />
                         </Button>
@@ -277,7 +277,7 @@ const Landing = () => {
                     <div className="text-center md:text-left space-y-6">
                         <h2 className="text-3xl font-bold text-slate-900">Built By a Transfer Student, For Transfer Students</h2>
                         <p className="text-lg text-slate-600 leading-relaxed">
-                            "Hi, I'm Natneal B. I created Transfer Tracker because navigating the community college transfer process was unnecessarily complicated. I built the tool I wish I had—a simple, intelligent roadmap—so you don't have to guess."
+                            "Hi, I'm Natneal B. I created Transfer Tracker because navigating the community college transfer process was unnecessarily complicated. I built the tool I wish I had, a simple, intelligent roadmap, so you don't have to guess."
                         </p>
                         <div className="flex items-center justify-center md:justify-start gap-2 text-blue-600 font-medium">
                             <User className="w-5 h-5" />
@@ -289,7 +289,7 @@ const Landing = () => {
 
             {/* CTA Section */}
             <section className="container mx-auto px-6 py-32">
-                <div className="rounded-[3rem] bg-slate-900 text-white p-12 md:p-24 text-center relative overflow-hidden shadow-2xl">
+                <div className="liquid-glass-dark rounded-[3rem] p-12 md:p-24 text-center text-white relative overflow-hidden shadow-2xl">
                     <div className="absolute inset-0 bg-blue-600/20 blur-[100px]" />
                     <div className="relative z-10 max-w-3xl mx-auto space-y-8">
                         <h2 className="text-4xl md:text-6xl font-bold tracking-tight">Ready to Stop Guessing and Start Planning?</h2>
@@ -299,7 +299,7 @@ const Landing = () => {
                         <Button
                             size="lg"
                             onClick={() => navigate('/auth')}
-                            className="bg-white text-slate-900 hover:bg-slate-100 text-lg h-14 px-10 rounded-full font-bold shadow-lg"
+                            className="liquid-button text-lg h-14 px-10 font-bold"
                         >
                             Create Free Account
                         </Button>

@@ -10,9 +10,8 @@ const About = () => {
             {/* Navigation */}
             <nav className="container mx-auto px-6 py-6">
                 <Button
-                    variant="ghost"
                     onClick={() => navigate('/')}
-                    className="text-slate-500 hover:text-slate-900 hover:bg-slate-200/50 gap-2 pl-0"
+                    className="liquid-glass rounded-full px-6 py-2 text-slate-600 hover:text-slate-900 gap-2 border-0"
                 >
                     <ArrowLeft className="w-4 h-4" />
                     Back to Home
@@ -109,7 +108,7 @@ const About = () => {
                                 </div>
                             </div>
 
-                            <h3 className="text-2xl font-bold text-slate-900 mb-2">Natneal Belete</h3>
+                            <h3 className="text-2xl font-bold text-slate-900 mb-2">Natneal B.</h3>
                             <p className="text-blue-600 font-medium mb-8">Founder & Developer</p>
 
                             <p className="text-slate-600 leading-relaxed mb-8 max-w-lg">

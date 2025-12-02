@@ -344,7 +344,7 @@ export interface ParsedTask {
     title: string;
     description?: string;
     due_date: string | null;
-    category: 'Application' | 'Financial Aid' | 'Advising' | 'General';
+    category: 'Application' | 'Financial Aid' | 'Exam' | 'Documentation' | 'Academic' | 'Personal' | 'General';
     priority?: 'low' | 'medium' | 'high';
 }
 
@@ -356,33 +356,35 @@ export const parseTaskFromText = async (text: string, apiKey: string, profile?: 
     - Major: ${profile?.major || 'Unknown'}
     - Community College: ${profile?.community_college || 'Unknown'}
 
-    Your goal is to extract a structured task from the user's input OR ask a clarifying question if the request is ambiguous.
+    Your goal is to extract a structured task from the user's input AND generate a helpful, detailed description.
 
     RULES:
     1. **Title Extraction**:
        - Use the user's input to create a clear, concise "title".
        - Example: Input "exam on monday" -> Title "Exam".
-       - Example: Input "submit transcript" -> Title "Submit Transcript".
 
-    2. **Date Calculation**:
+    2. **Description Generation (CRITICAL)**:
+       - Generate a detailed, actionable description for the task.
+       - If it's an exam, list study tips or potential topics based on the subject.
+       - If it's an application task, list the documents needed or steps to complete it.
+       - If the user provides specific details, include them.
+       - Keep it professional but encouraging.
+
+    3. **Date Calculation**:
        - IMPORTANT: Today's date is ${new Date().toISOString().split('T')[0]}.
        - Calculate relative dates (e.g., "next Monday", "tomorrow", "in 3 days") based on today's date.
        - Return "due_date" in YYYY-MM-DD format.
 
-    3. **Intelligent Defaulting (Transfer Tasks Only)**: 
-       - ONLY if the task is clearly about transfer applications (e.g., "FAFSA", "Common App") and NO date is given, estimate a deadline.
+    4. **Intelligent Defaulting**: 
+       - If clearly a transfer task and no date given, estimate a deadline.
        - Otherwise, leave "due_date" as null.
-
-    4. **Clarification (Use Sparingly)**:
-       - Only ask a question if the request is completely unintelligible.
-       - For short inputs like "exam on monday", DO NOT ask for clarification. Just create the task.
 
     Output Format (JSON ONLY):
     {
       "title": "Task Title",
-      "description": "Task Description (optional)",
+      "description": "Detailed task description...",
       "due_date": "YYYY-MM-DD" or null,
-      "category": "Application", "Financial Aid", "Advising", or "General"
+      "category": "Application", "Financial Aid", "Exam", "Documentation", "Academic", "Personal", or "General"
     }
 
     User Input: "${text}"
@@ -407,7 +409,7 @@ export const parseTaskFromText = async (text: string, apiKey: string, profile?: 
         console.error("Error parsing AI response:", error);
         return {
             title: "New Task",
-            description: text,
+            description: text, // Fallback to original text
             due_date: null,
             category: "General"
         };

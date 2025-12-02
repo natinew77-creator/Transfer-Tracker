@@ -65,9 +65,8 @@ const TermsOfService = () => {
             {/* Navigation */}
             <nav className="container mx-auto px-6 py-6">
                 <Button
-                    variant="ghost"
                     onClick={() => navigate('/')}
-                    className="text-slate-500 hover:text-slate-900 hover:bg-slate-200/50 gap-2 pl-0"
+                    className="liquid-glass rounded-full px-6 py-2 text-slate-600 hover:text-slate-900 gap-2 border-0"
                 >
                     <ArrowLeft className="w-4 h-4" />
                     Back to Home

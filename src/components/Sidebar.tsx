@@ -90,7 +90,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }: SidebarProps) => {
                                 isCollapsed ? "justify-center" : "",
                                 isActive
                                     ? "bg-blue-600 text-white shadow-lg shadow-blue-900/20"
-                                    : "text-slate-700 hover:text-slate-900 hover:bg-slate-100/50"
+                                    : "text-slate-700 hover:text-blue-600 hover:bg-blue-50 hover:shadow-[0_0_15px_rgba(37,99,235,0.5)]"
                             )}
                             title={isCollapsed ? item.label : undefined}
                         >
@@ -107,7 +107,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar }: SidebarProps) => {
                 <button
                     onClick={() => setShowLogoutDialog(true)}
                     className={cn(
-                        "flex items-center gap-3 px-3 py-3 w-full rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100/50 transition-colors",
+                        "flex items-center gap-3 px-3 py-3 w-full rounded-lg text-sm font-medium text-slate-700 hover:text-blue-600 hover:bg-blue-50 hover:shadow-[0_0_15px_rgba(37,99,235,0.5)] transition-colors",
                         isCollapsed ? "justify-center" : ""
                     )}
                     title={isCollapsed ? "Log out" : undefined}

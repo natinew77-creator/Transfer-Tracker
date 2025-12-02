@@ -10,10 +10,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "liquid-button",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:shadow-[0_0_15px_rgba(239,68,68,0.5)]",
+        outline: "border border-input bg-background hover:bg-blue-50 hover:text-blue-600 hover:shadow-[0_0_15px_rgba(37,99,235,0.5)] hover:border-blue-200",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-blue-50 hover:text-blue-600 hover:shadow-[0_0_15px_rgba(37,99,235,0.5)]",
+        ghost: "hover:bg-blue-50 hover:text-blue-600 hover:shadow-[0_0_15px_rgba(37,99,235,0.5)]",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

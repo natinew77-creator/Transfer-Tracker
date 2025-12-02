@@ -124,8 +124,26 @@
       0 30px 60px -15px rgba(0, 0, 0, 0.15);
   }
 
+  .liquid-glass-dark {
+    @apply relative overflow-hidden backdrop-blur-3xl backdrop-saturate-150 bg-slate-900 border border-white/10;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .liquid-glass-dark:hover {
+    transform: translateY(-6px) scale(1.015);
+    box-shadow:
+      0 30px 60px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+  }
+
   .liquid-button {
-    @apply relative overflow-hidden rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg transition-all duration-300 hover:shadow-blue-500/25 hover:scale-105 active:scale-95 border-none;
+    @apply relative overflow-hidden rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg transition-all duration-300 hover:shadow-blue-500/40 border-none;
+  }
+
+  .liquid-button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.5), 0 8px 10px -6px rgba(37, 99, 235, 0.1);
   }
 
   .liquid-button::after {
