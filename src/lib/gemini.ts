@@ -4,29 +4,42 @@ export interface ExtractedCourse {
     course_code: string;
     semester: string;
     credits: number;
+    category?: 'Gen Ed' | 'Major' | 'Elective';
 }
 
 export interface ExtractionResult {
     courses: ExtractedCourse[];
     total_credits_required: number;
+    requirements?: {
+        gen_ed: number;
+        major: number;
+        elective: number;
+    };
 }
 
 export const extractCoursesFromText = async (text: string, apiKey: string): Promise<ExtractionResult> => {
     const prompt = `
     You are a helpful assistant that extracts college course information from text.
-    Analyze the following text and extract:
+    Analyze the following text, which is likely a degree audit, transcript, or academic plan.
+    Extract the following:
     1. A list of courses.
-    2. The TOTAL number of credits required for the entire program (look for "Total Credits", "Program Total", etc.). If not found, default to 60.
+    2. The TOTAL number of credits required for the entire program.
+    3. The breakdown of credits required for Gen Ed, Major, and Electives.
 
-    Return ONLY a valid JSON object with exactly two fields:
+    Return ONLY a valid JSON object with exactly these fields:
     - "courses": An array of objects, each with:
         - "course_name": The full name of the course.
         - "course_code": The course code (e.g., "MATH 181").
         - "semester": The semester (e.g., "First Semester"). Default to "Unscheduled".
-        - "credits": The number of credits for this course (number). Default to 3 if not specified.
-    - "total_credits_required": The total credits for the program (number).
+        - "credits": The number of credits (number). Default to 3.
+        - "category": Classify strictly as one of: "Gen Ed", "Major", or "Elective".
+    - "total_credits_required": The total credits for the program (number). Default to 60 if not found.
+    - "requirements": An object with the required credits for each category. INFER these if not explicitly stated, ensuring they sum up to "total_credits_required".
+        - "gen_ed": Number of credits required for General Education.
+        - "major": Number of credits required for the Major.
+        - "elective": Number of credits required for Electives.
 
-    If the text contains distribution requirements, treat them as courses with code "GEN ED".
+    If the text contains distribution requirements (e.g., "Arts Distribution"), treat them as courses with code "GEN ED" and category "Gen Ed".
     Do not include any markdown formatting. Just the raw JSON string.
 
     Text to analyze:

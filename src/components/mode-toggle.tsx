@@ -21,13 +21,13 @@ export function ModeToggle() {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setTheme("light")}>
+                <DropdownMenuItem onClick={() => setTheme("light")} className="cursor-pointer hover:bg-blue-50 hover:text-blue-700 text-slate-700 focus:bg-blue-50 focus:text-blue-700">
                     Light
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme("dark")}>
+                <DropdownMenuItem onClick={() => setTheme("dark")} className="cursor-pointer hover:bg-blue-50 hover:text-blue-700 text-slate-700 focus:bg-blue-50 focus:text-blue-700">
                     Dark
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme("system")}>
+                <DropdownMenuItem onClick={() => setTheme("system")} className="cursor-pointer hover:bg-blue-50 hover:text-blue-700 text-slate-700 focus:bg-blue-50 focus:text-blue-700">
                     System
                 </DropdownMenuItem>
             </DropdownMenuContent>

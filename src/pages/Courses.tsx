@@ -9,9 +9,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Plus, Trash2, Sparkles, Loader2, Upload, Pencil } from 'lucide-react';
+import { MoreHorizontal, Plus, Trash2, Sparkles, Loader2, Upload, Pencil, GraduationCap } from 'lucide-react';
 import { extractCoursesFromText } from '@/lib/gemini';
 import { extractTextFromPdf } from '@/lib/pdf';
+import { isPro } from '@/lib/subscription';
 import { DndContext, DragEndEvent, useDraggable, useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -24,6 +25,7 @@ interface UserCourse {
     grade?: 'A' | 'B' | 'C' | 'D' | 'F';
     semester?: string;
     credits?: number;
+    category?: 'Gen Ed' | 'Major' | 'Elective';
 }
 
 interface OnboardingData {
@@ -32,6 +34,11 @@ interface OnboardingData {
     target_university: string;
     major: string;
     required_credits?: number;
+    program_requirements?: {
+        gen_ed: number;
+        major: number;
+        elective: number;
+    };
 }
 
 const DraggableCourse = ({ course, onGradeChange, onStatusChange, onDelete, onEdit }: {
@@ -106,11 +113,11 @@ const DraggableCourse = ({ course, onGradeChange, onStatusChange, onDelete, onEd
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="bg-white border-slate-100">
-                            <DropdownMenuItem onClick={() => onEdit(course)} className="cursor-pointer hover:bg-slate-50 text-slate-700 focus:text-slate-900">
+                            <DropdownMenuItem onClick={() => onEdit(course)} className="cursor-pointer hover:bg-blue-50 hover:text-blue-700 text-slate-700 focus:bg-blue-50 focus:text-blue-700">
                                 <Pencil className="w-4 h-4 mr-2 text-slate-500" />
                                 Edit Course
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => onDelete(course.id)} className="text-red-600 focus:text-red-600 cursor-pointer hover:bg-red-50">
+                            <DropdownMenuItem onClick={() => onDelete(course.id)} className="text-red-600 cursor-pointer hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700">
                                 <Trash2 className="w-4 h-4 mr-2" />
                                 Delete Course
                             </DropdownMenuItem>
@@ -172,6 +179,7 @@ const Courses = () => {
     const [loading, setLoading] = useState(true);
     const [newCourseName, setNewCourseName] = useState('');
     const [newCourseCode, setNewCourseCode] = useState('');
+    const [newCourseSemester, setNewCourseSemester] = useState('');
     const [isAiDialogOpen, setIsAiDialogOpen] = useState(false);
     const [aiText, setAiText] = useState('');
     const [isAiLoading, setIsAiLoading] = useState(false);
@@ -181,6 +189,9 @@ const Courses = () => {
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const navigate = useNavigate();
     const { toast } = useToast();
+
+    const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+    const [universities, setUniversities] = useState<string[]>([]);
 
     useEffect(() => {
         checkAuth();
@@ -205,7 +216,10 @@ const Courses = () => {
                 .eq('user_id', session.user.id)
                 .single();
 
-            if (onboarding) setOnboardingData(onboarding);
+            if (onboarding) {
+                setOnboardingData(onboarding);
+                setUniversities([onboarding.target_university]);
+            }
 
             const { data: userCourses } = await supabase
                 .from('user_courses')
@@ -223,6 +237,20 @@ const Courses = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleAddUniversity = async () => {
+        const isProUser = await isPro();
+        if (!isProUser) {
+            setShowUpgradeModal(true);
+            return;
+        }
+
+        // Mock adding a university for Pro users
+        toast({
+            title: "Feature Unlocked",
+            description: "Multi-university planning is active. (Mock: New university added)",
+        });
     };
 
     const handleStatusChange = async (courseId: string, newStatus: UserCourse['status']) => {
@@ -272,6 +300,15 @@ const Courses = () => {
         }
     };
 
+    const normalizeSemester = (input: string) => {
+        const lower = input.toLowerCase().trim();
+        if (lower.includes('1') || lower.includes('first')) return 'First Semester';
+        if (lower.includes('2') || lower.includes('second')) return 'Second Semester';
+        if (lower.includes('3') || lower.includes('third')) return 'Third Semester';
+        if (lower.includes('4') || lower.includes('fourth')) return 'Fourth Semester';
+        return 'First Semester';
+    };
+
     const handleAddCourse = async () => {
         if (!newCourseName || !newCourseCode) {
             toast({
@@ -286,6 +323,8 @@ const Courses = () => {
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) return;
 
+            const semester = newCourseSemester ? normalizeSemester(newCourseSemester) : 'First Semester';
+
             const { data, error } = await supabase
                 .from('user_courses')
                 .insert({
@@ -294,6 +333,7 @@ const Courses = () => {
                     course_code: newCourseCode,
                     status: 'Not Started',
                     credits: 3,
+                    semester: semester
                 })
                 .select()
                 .single();
@@ -303,10 +343,11 @@ const Courses = () => {
             setCourses([...courses, data]);
             setNewCourseName('');
             setNewCourseCode('');
+            setNewCourseSemester('');
 
             toast({
                 title: 'Success',
-                description: 'Course added successfully.',
+                description: `Course added to ${semester}.`,
             });
         } catch (error: any) {
             toast({
@@ -429,11 +470,23 @@ const Courses = () => {
             if (!session) return;
 
             if (totalCreditsRequired && onboardingData) {
+                const updates: any = { required_credits: totalCreditsRequired };
+
+                // If AI returned specific requirements breakdown, save it
+                if (!Array.isArray(extractionResult) && extractionResult.requirements) {
+                    updates.program_requirements = extractionResult.requirements;
+                }
+
                 await supabase
                     .from('onboarding_data')
-                    .update({ required_credits: totalCreditsRequired })
+                    .update(updates)
                     .eq('user_id', session.user.id);
-                setOnboardingData({ ...onboardingData, required_credits: totalCreditsRequired });
+
+                setOnboardingData({
+                    ...onboardingData,
+                    required_credits: totalCreditsRequired,
+                    program_requirements: !Array.isArray(extractionResult) ? extractionResult.requirements : undefined
+                });
             }
 
             const uniqueNewCourses = extractedCourses.filter(newCourse =>
@@ -458,6 +511,7 @@ const Courses = () => {
                 semester: c.semester || 'Unscheduled',
                 status: 'Not Started',
                 credits: c.credits || 3,
+                category: c.category // Save the category
             }));
 
             const { data, error } = await supabase
@@ -585,17 +639,6 @@ const Courses = () => {
         'First Semester', 'Second Semester', 'Third Semester', 'Fourth Semester'
     ];
 
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-50">
-                <div className="text-center">
-                    <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
-                    <p className="text-slate-500">Loading your courses...</p>
-                </div>
-            </div>
-        );
-    }
-
     const handleUpdateCourse = async () => {
         if (!editingCourse) return;
 
@@ -632,14 +675,18 @@ const Courses = () => {
 
     return (
         <div className="p-8 max-w-7xl mx-auto">
-            <div className="flex justify-between items-center mb-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-slate-900">My Courses</h1>
                     <p className="text-slate-500 mt-1">Manage your academic plan and progress.</p>
                 </div>
+
+
             </div>
 
-            <Card className="mb-8 liquid-glass border-none">
+
+
+            <Card className="mb-8 liquid-glass border-none bg-transparent">
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2 text-slate-900">
                         <Plus className="w-5 h-5 text-blue-600" />
@@ -725,6 +772,15 @@ const Courses = () => {
                                 placeholder="e.g. PSY 101"
                                 value={newCourseCode}
                                 onChange={(e) => setNewCourseCode(e.target.value)}
+                                className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
+                            />
+                        </div>
+                        <div className="w-48 space-y-2">
+                            <label className="text-sm font-medium text-slate-700">Semester</label>
+                            <Input
+                                placeholder="e.g. First Semester"
+                                value={newCourseSemester}
+                                onChange={(e) => setNewCourseSemester(e.target.value)}
                                 className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
                             />
                         </div>

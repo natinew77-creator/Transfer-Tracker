@@ -131,17 +131,17 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
-      <Card className="w-full max-w-2xl shadow-xl border-0">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-50 p-4">
+      <Card className="w-full max-w-2xl liquid-glass border-none bg-transparent shadow-2xl">
         <CardHeader className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden border border-white/10">
-                <img src="/logo.jpg" alt="Transfer Tracker Logo" className="w-full h-full object-cover" />
+              <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden">
+                <img src="/logo.png" alt="Transfer Tracker Logo" className="w-full h-full object-contain invert" />
               </div>
               <div>
-                <CardTitle className="text-2xl">Smart Setup</CardTitle>
-                <CardDescription>Step {step} of 4</CardDescription>
+                <CardTitle className="text-2xl text-slate-900">Smart Setup</CardTitle>
+                <CardDescription className="text-slate-500">Step {step} of 4</CardDescription>
               </div>
             </div>
           </div>
@@ -151,7 +151,7 @@ const Onboarding = () => {
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div className="space-y-2">
-                <Label htmlFor="state" className="text-lg font-semibold">
+                <Label htmlFor="state" className="text-lg font-semibold text-slate-700">
                   Select Your State
                 </Label>
                 <Select value={state} onValueChange={setState}>

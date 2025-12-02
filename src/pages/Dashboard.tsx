@@ -36,20 +36,40 @@ interface OnboardingData {
   target_university: string;
   major: string;
   required_credits?: number;
+  program_requirements?: {
+    gen_ed: number;
+    major: number;
+    elective: number;
+  };
 }
+
+import { isPro } from '@/lib/subscription';
+import DegreeAudit from '@/components/DegreeAudit';
 
 const Dashboard = () => {
   const [courses, setCourses] = useState<UserCourse[]>([]);
   const [onboardingData, setOnboardingData] = useState<OnboardingData | null>(null);
   const [loading, setLoading] = useState(true);
   const [studentName, setStudentName] = useState('Student');
+  const [isProUser, setIsProUser] = useState(false);
+  const [programRequirements, setProgramRequirements] = useState<{
+    gen_ed: number;
+    major: number;
+    elective: number;
+  } | undefined>(undefined);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
     checkAuth();
     loadData();
+    checkSubscription(); // Call check
   }, []);
+
+  const checkSubscription = async () => {
+    const pro = await isPro();
+    setIsProUser(pro);
+  };
 
   const checkAuth = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -80,6 +100,9 @@ const Dashboard = () => {
       }
 
       setOnboardingData(onboarding);
+      if (onboarding.program_requirements) {
+        setProgramRequirements(onboarding.program_requirements);
+      }
 
       // Load courses
       const { data: userCourses } = await supabase
@@ -176,6 +199,8 @@ const Dashboard = () => {
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
+
+
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-slate-900">
@@ -235,7 +260,7 @@ const Dashboard = () => {
         {/* Transfer Progress Donut */}
         <div className="liquid-glass p-6 flex flex-col items-center justify-center min-h-[300px]">
           <h3 className="text-lg font-semibold text-slate-700 mb-4">Transfer Progress</h3>
-          <div className="w-full h-[200px]">
+          <div className="w-full h-[200px] relative">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -259,6 +284,12 @@ const Dashboard = () => {
                 />
               </PieChart>
             </ResponsiveContainer>
+            {/* Centered Percentage */}
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-[60%] text-center">
+              <div className="text-3xl font-bold text-slate-900">
+                {Math.round((completedCredits / requiredCredits) * 100)}%
+              </div>
+            </div>
           </div>
           <div className="text-center mt-2">
             <span className="text-2xl font-bold text-slate-900">{completedCredits}</span>
@@ -285,6 +316,9 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Degree Audit Section */}
+      <DegreeAudit courses={courses} gpa={gpa} requirements={programRequirements} />
 
       {/* Advisor Insight & Actions */}
       <div className="liquid-glass p-8 bg-white/60 border-blue-100 relative overflow-hidden">

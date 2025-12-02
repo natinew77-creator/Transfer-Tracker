@@ -27,7 +27,8 @@
     --secondary-foreground: 222 47% 11%;
 
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215.4 16.3% 40%;
+    /* Darkened from 46.9% for better visibility */
 
     --accent: 210 40% 96.1%;
     --accent-foreground: 222 47% 11%;
@@ -62,7 +63,8 @@
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215.4 16.3% 40%;
+    /* Darkened from 46.9% */
     --accent: 210 40% 96.1%;
     --accent-foreground: 222 47% 11%;
     --destructive: 0 84.2% 60.2%;
@@ -84,7 +86,7 @@
 
 @layer utilities {
   .rain-card {
-    @apply bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-200;
+    @apply bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-2 hover:scale-[1.01] transition-all duration-300;
   }
 
   .rain-gradient-text {
@@ -92,12 +94,12 @@
   }
 
   .liquid-glass {
-    @apply relative overflow-hidden backdrop-blur-3xl bg-white/60 border border-white/70 rounded-3xl;
+    @apply relative overflow-hidden backdrop-blur-3xl backdrop-saturate-150 bg-gradient-to-br from-white/70 via-white/50 to-white/30 border border-white/50 rounded-3xl;
     box-shadow:
-      0 8px 32px rgba(31, 38, 135, 0.15),
-      0 4px 16px rgba(31, 38, 135, 0.1),
-      0 0 0 1px rgba(255, 255, 255, 0.8) inset,
-      0 20px 40px -15px rgba(0, 0, 0, 0.1);
+      0 8px 32px 0 rgba(31, 38, 135, 0.15),
+      0 4px 8px 0 rgba(31, 38, 135, 0.1),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
@@ -114,10 +116,10 @@
   }
 
   .liquid-glass:hover {
-    transform: translateY(-2px);
+    transform: translateY(-6px) scale(1.015);
     box-shadow:
-      0 12px 48px rgba(31, 38, 135, 0.2),
-      0 6px 24px rgba(31, 38, 135, 0.15),
+      0 20px 40px rgba(31, 38, 135, 0.2),
+      0 15px 25px rgba(31, 38, 135, 0.15),
       0 0 0 1px rgba(255, 255, 255, 0.9) inset,
       0 30px 60px -15px rgba(0, 0, 0, 0.15);
   }
@@ -137,4 +139,21 @@
     pointer-events: none;
   }
 
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-marquee {
+    animation: marquee 80s linear infinite;
+  }
+
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
 }

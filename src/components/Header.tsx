@@ -10,7 +10,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Settings, LogOut, User } from 'lucide-react';
+import { Settings, LogOut, User, Crown } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -64,14 +64,46 @@ const Header = () => {
 
     return (
         <header className="h-16 flex items-center justify-end px-8 !sticky top-0 z-40">
-            <Avatar
-                onClick={() => navigate('/settings')}
-                className="h-10 w-10 cursor-pointer hover:opacity-90 transition-opacity border-2 border-white shadow-sm"
-            >
-                <AvatarFallback className="bg-[#0B1E3D] text-white font-medium text-sm">
-                    {initials}
-                </AvatarFallback>
-            </Avatar>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Avatar className="h-10 w-10 cursor-pointer hover:opacity-90 transition-opacity border-2 border-white shadow-sm">
+                        <AvatarFallback className="bg-[#0B1E3D] text-white font-medium text-sm">
+                            {initials}
+                        </AvatarFallback>
+                    </Avatar>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 liquid-glass p-2 bg-transparent">
+                    <DropdownMenuLabel className="text-slate-900 px-3 py-2">My Account</DropdownMenuLabel>
+                    <DropdownMenuSeparator className="bg-slate-200/50" />
+
+                    <DropdownMenuItem onClick={() => navigate('/settings')} className="cursor-pointer text-slate-700 focus:bg-blue-50 focus:text-blue-600 rounded-xl px-3 py-2 transition-colors duration-200">
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Settings</span>
+                    </DropdownMenuItem>
+
+                    <DropdownMenuSeparator className="bg-slate-200/50" />
+                    <DropdownMenuLabel className="text-slate-900 px-3 py-2">Support & Legal</DropdownMenuLabel>
+                    <DropdownMenuSeparator className="bg-slate-200/50" />
+                    <DropdownMenuItem onClick={() => navigate('/help')} className="cursor-pointer text-slate-700 focus:bg-blue-50 focus:text-blue-600 rounded-xl px-3 py-2 transition-colors duration-200">
+                        <span>Help & FAQ</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/about')} className="cursor-pointer text-slate-700 focus:bg-blue-50 focus:text-blue-600 rounded-xl px-3 py-2 transition-colors duration-200">
+                        <span>About</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/terms')} className="cursor-pointer text-slate-700 focus:bg-blue-50 focus:text-blue-600 rounded-xl px-3 py-2 transition-colors duration-200">
+                        <span>Terms of Service</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/privacy')} className="cursor-pointer text-slate-700 focus:bg-blue-50 focus:text-blue-600 rounded-xl px-3 py-2 transition-colors duration-200">
+                        <span>Privacy Policy</span>
+                    </DropdownMenuItem>
+
+                    <DropdownMenuSeparator className="bg-slate-200/50" />
+                    <DropdownMenuItem onClick={() => setShowLogoutDialog(true)} className="text-red-600 cursor-pointer focus:text-red-600 focus:bg-red-50 rounded-xl px-3 py-2 transition-colors duration-200">
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Log out</span>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
 
             <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
                 <AlertDialogContent className="bg-white">

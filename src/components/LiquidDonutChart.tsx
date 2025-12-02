@@ -51,10 +51,10 @@ const LiquidDonutChart = ({ value, maxValue, total, label = "Ready", size = 300,
                     transition={{ duration: 0.5, delay: 0.2 }}
                     className="text-center"
                 >
-                    <span className="text-5xl font-sans font-light text-foreground">
+                    <span className="text-4xl font-sans font-light text-foreground">
                         {percentage}%
                     </span>
-                    <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider mt-1">
+                    <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider mt-2">
                         {label}
                     </p>
                 </motion.div>

@@ -1,0 +1,1 @@
+ALTER TABLE onboarding_data ADD COLUMN IF NOT EXISTS target_gpa NUMERIC DEFAULT 3.5;

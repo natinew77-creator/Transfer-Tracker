@@ -27,6 +27,17 @@ interface Task {
 }
 
 
+const PREDEFINED_CATEGORIES = [
+    'All',
+    'General',
+    'Application',
+    'Exam',
+    'Financial Aid',
+    'Documentation',
+    'Academic',
+    'Personal'
+];
+
 const Tasks = () => {
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
@@ -45,6 +56,7 @@ const Tasks = () => {
     const [aiTaskData, setAiTaskData] = useState<any>(null);
     const [profile, setProfile] = useState<any>(null);
     const [clarifyingQuestion, setClarifyingQuestion] = useState<string | null>(null);
+    const [selectedCategory, setSelectedCategory] = useState('All');
     const navigate = useNavigate();
     const { toast } = useToast();
 
@@ -313,6 +325,11 @@ const Tasks = () => {
         }
     };
 
+    // Filter tasks based on selected category
+    const filteredTasks = selectedCategory === 'All'
+        ? tasks
+        : tasks.filter(task => task.category === selectedCategory);
+
     return (
         <div className="flex min-h-screen bg-transparent">
 
@@ -437,19 +454,61 @@ const Tasks = () => {
                     </div>
                 </div>
 
+                {/* Category Filters */}
+                <div className="mb-6 overflow-x-auto">
+                    <div className="flex gap-2 pb-2">
+                        {PREDEFINED_CATEGORIES.map((category) => {
+                            const isActive = selectedCategory === category;
+                            const categoryTasks = category === 'All'
+                                ? tasks
+                                : tasks.filter(t => t.category === category);
+                            const count = categoryTasks.length;
+
+                            return (
+                                <button
+                                    key={category}
+                                    onClick={() => setSelectedCategory(category)}
+                                    className={cn(
+                                        "px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2",
+                                        isActive
+                                            ? "bg-blue-600 text-white shadow-md"
+                                            : "bg-transparent text-slate-900 font-medium hover:bg-white/50"
+                                    )}
+                                >
+                                    {category}
+                                    <span className={cn(
+                                        "px-2 py-0.5 rounded-full text-xs",
+                                        isActive
+                                            ? "bg-blue-500 text-white"
+                                            : "bg-slate-100 text-slate-600"
+                                    )}>
+                                        {count}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
                 <div className="grid gap-4">
                     {loading ? (
                         <div className="text-center py-12 text-slate-500">Loading tasks...</div>
-                    ) : tasks.length === 0 ? (
+                    ) : filteredTasks.length === 0 ? (
                         <div className="text-center py-12 liquid-glass">
                             <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <CheckCircle2 className="w-8 h-8 text-slate-300" />
                             </div>
-                            <h3 className="text-lg font-medium text-slate-900">No tasks yet</h3>
-                            <p className="text-slate-500 mt-1">Create your first task to get started.</p>
+                            <h3 className="text-lg font-medium text-slate-900">
+                                {selectedCategory === 'All' ? 'No tasks yet' : `No ${selectedCategory} tasks`}
+                            </h3>
+                            <p className="text-slate-500 mt-1">
+                                {selectedCategory === 'All'
+                                    ? 'Create your first task to get started.'
+                                    : `No tasks in the ${selectedCategory} category.`}
+                            </p>
                         </div>
                     ) : (
-                        tasks.map((task) => (
+                        filteredTasks.map((task) => (
                             <div
                                 key={task.id}
                                 className={`group liquid-glass p-4 transition-all duration-200 ${task.status === 'Completed' ? 'opacity-75' : ''
@@ -474,19 +533,19 @@ const Tasks = () => {
                                             </div>
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-slate-600">
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-600 hover:bg-blue-50">
                                                         <MoreVertical className="w-4 h-4" />
                                                     </Button>
                                                 </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end">
+                                                <DropdownMenuContent align="end" className="bg-white">
                                                     <DropdownMenuItem onClick={() => {
                                                         setEditingTask(task);
                                                         setIsEditOpen(true);
-                                                    }}>
+                                                    }} className="cursor-pointer hover:bg-blue-50 hover:text-blue-700 text-slate-700 focus:bg-blue-50 focus:text-blue-700">
                                                         <Edit2 className="w-4 h-4 mr-2" />
                                                         Edit
                                                     </DropdownMenuItem>
-                                                    <DropdownMenuItem className="text-red-600" onClick={() => handleDeleteTask(task.id)}>
+                                                    <DropdownMenuItem onClick={() => handleDeleteTask(task.id)} className="text-red-600 cursor-pointer hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700">
                                                         <Trash2 className="w-4 h-4 mr-2" />
                                                         Delete
                                                     </DropdownMenuItem>
@@ -546,7 +605,24 @@ const Tasks = () => {
                                             onChange={(e) => setEditingTask({ ...editingTask, due_date: e.target.value })}
                                         />
                                     </div>
-
+                                    <div className="space-y-2">
+                                        <Label>Category</Label>
+                                        <Select
+                                            value={editingTask.category}
+                                            onValueChange={(value) => setEditingTask({ ...editingTask, category: value })}
+                                        >
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select category" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {PREDEFINED_CATEGORIES.filter(c => c !== 'All').map((category) => (
+                                                    <SelectItem key={category} value={category}>
+                                                        {category}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -584,7 +660,24 @@ const Tasks = () => {
                                         className="bg-white text-slate-900 border-slate-200"
                                     />
                                 </div>
-
+                                <div className="space-y-2">
+                                    <Label className="text-slate-700">Category</Label>
+                                    <Select
+                                        value={newTask.category}
+                                        onValueChange={(value) => setNewTask({ ...newTask, category: value })}
+                                    >
+                                        <SelectTrigger className="bg-white text-slate-900 border-slate-200">
+                                            <SelectValue placeholder="Select category" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {PREDEFINED_CATEGORIES.filter(c => c !== 'All').map((category) => (
+                                                <SelectItem key={category} value={category}>
+                                                    {category}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
                         </div>
                         <DialogFooter>

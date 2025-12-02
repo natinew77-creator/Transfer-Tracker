@@ -58,21 +58,21 @@ const ResetPassword = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
-            <Card className="w-full max-w-md shadow-xl border-0">
-                <CardHeader className="space-y-2 text-center">
-                    <div className="mx-auto w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center mb-2">
-                        <GraduationCap className="w-8 h-8 text-white" />
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-50 p-4">
+            <Card className="w-full max-w-md liquid-glass border-none bg-transparent shadow-2xl">
+                <CardHeader className="space-y-4 text-center">
+                    <div className="mx-auto w-20 h-20 flex items-center justify-center mb-2">
+                        <img src="/logo.png" alt="Transfer Tracker Logo" className="w-full h-full object-contain invert" />
                     </div>
-                    <CardTitle className="text-2xl font-bold">Set New Password</CardTitle>
-                    <CardDescription>
+                    <CardTitle className="text-2xl font-bold text-slate-900">Set New Password</CardTitle>
+                    <CardDescription className="text-slate-500">
                         Enter your new password below.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleUpdatePassword} className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="password">New Password</Label>
+                            <Label htmlFor="password" className="text-slate-700">New Password</Label>
                             <Input
                                 id="password"
                                 type="password"
@@ -81,12 +81,12 @@ const ResetPassword = () => {
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                                 minLength={6}
-                                className="border-2 focus:border-primary"
+                                className="bg-white border-slate-200 focus:border-blue-500 focus:ring-blue-500 text-slate-900"
                             />
                         </div>
                         <Button
                             type="submit"
-                            className="w-full bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-all"
+                            className="w-full bg-blue-600 text-white hover:bg-blue-700 font-bold h-11 shadow-md hover:shadow-lg transition-all"
                             disabled={loading}
                         >
                             {loading ? (

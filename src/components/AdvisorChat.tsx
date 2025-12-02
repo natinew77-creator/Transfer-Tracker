@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Sparkles, User, Bot, Loader2, Plus, Mic, Image as ImageIcon, Paperclip, X, Globe, Telescope } from 'lucide-react';
+import { Send, Sparkles, User, Bot, Loader2, Plus, Image as ImageIcon, Paperclip, X, Globe, Telescope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/sheet";
 import { History, MoreVertical, Pencil, Trash2, Check } from 'lucide-react';
 import { extractTextFromPdf } from '@/lib/pdf';
+import { incrementAiInteraction, isPro } from '@/lib/subscription';
+import { useNavigate } from 'react-router-dom';
 
 interface AdvisorChatProps {
     courses: any[];
@@ -39,6 +41,7 @@ interface Attachment {
 }
 
 const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatProps) => {
+    const navigate = useNavigate();
     const [sessionId, setSessionId] = useState<string | null>(null);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState('');
@@ -46,11 +49,12 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     const [tasks, setTasks] = useState<any[]>([]);
     const [courses, setCourses] = useState<any[]>(initialCourses);
     const [attachments, setAttachments] = useState<Attachment[]>([]);
-    const [isRecording, setIsRecording] = useState(false);
+
     const [sessions, setSessions] = useState<any[]>([]);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
     const [editTitleInput, setEditTitleInput] = useState('');
+    const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
     const scrollRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -246,35 +250,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
 
     // --- Feature Handlers ---
 
-    const handleVoiceInput = () => {
-        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-            toast({
-                title: "Not Supported",
-                description: "Voice input is not supported in this browser.",
-                variant: "destructive"
-            });
-            return;
-        }
 
-        const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
-        const recognition = new SpeechRecognition();
-        recognition.continuous = false;
-        recognition.interimResults = false;
-        recognition.lang = 'en-US';
-
-        recognition.onstart = () => setIsRecording(true);
-        recognition.onend = () => setIsRecording(false);
-        recognition.onerror = (event: any) => {
-            console.error("Speech recognition error", event.error);
-            setIsRecording(false);
-        };
-        recognition.onresult = (event: any) => {
-            const transcript = event.results[0][0].transcript;
-            setInput(prev => prev + (prev ? ' ' : '') + transcript);
-        };
-
-        recognition.start();
-    };
 
     const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -308,6 +284,16 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
 
     const handleSend = async () => {
         if ((!input.trim() && attachments.length === 0) || !sessionId) return;
+
+        // Check subscription limits
+        const isProUser = await isPro();
+        if (!isProUser) {
+            const canChat = await incrementAiInteraction();
+            if (!canChat) {
+                setShowUpgradeModal(true);
+                return;
+            }
+        }
 
         // Construct message content including attachments
         let messageContent = input;
@@ -414,12 +400,12 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                 <div className="flex items-center gap-2">
                     <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                         <SheetTrigger asChild>
-                            <Button variant="ghost" size="sm" className="text-slate-500 hover:text-slate-900">
+                            <Button variant="ghost" size="sm" className="text-slate-500 hover:text-blue-600 hover:bg-blue-50">
                                 <History className="w-4 h-4 mr-2" />
                                 History
                             </Button>
                         </SheetTrigger>
-                        <SheetContent>
+                        <SheetContent className="bg-white">
                             <SheetHeader>
                                 <SheetTitle>Chat History</SheetTitle>
                             </SheetHeader>
@@ -450,8 +436,8 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                                                 <Button
                                                     variant="ghost"
                                                     className={cn(
-                                                        "flex-1 justify-start text-left font-normal truncate",
-                                                        sessionId === session.id && "bg-slate-100"
+                                                        "flex-1 justify-start text-left font-normal truncate hover:bg-blue-50 hover:text-slate-900",
+                                                        sessionId === session.id ? "bg-blue-50 text-blue-700" : "text-slate-600"
                                                     )}
                                                     onClick={() => switchSession(session)}
                                                 >
@@ -468,15 +454,15 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                                                             <MoreVertical className="w-4 h-4 text-slate-400" />
                                                         </Button>
                                                     </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
+                                                    <DropdownMenuContent align="end" className="bg-white border-slate-200 shadow-lg">
                                                         <DropdownMenuItem onClick={() => {
                                                             setEditingSessionId(session.id);
                                                             setEditTitleInput(session.title || 'New Chat');
-                                                        }}>
+                                                        }} className="cursor-pointer hover:bg-blue-50 hover:text-blue-700 text-slate-700 focus:bg-blue-50 focus:text-blue-700">
                                                             <Pencil className="w-4 h-4 mr-2" />
                                                             Rename
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem className="text-red-600 focus:text-red-600" onClick={() => handleDeleteSession(session.id)}>
+                                                        <DropdownMenuItem onClick={() => handleDeleteSession(session.id)} className="text-red-600 cursor-pointer hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700">
                                                             <Trash2 className="w-4 h-4 mr-2" />
                                                             Delete
                                                         </DropdownMenuItem>
@@ -489,7 +475,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                             </div>
                         </SheetContent>
                     </Sheet>
-                    <Button variant="ghost" size="sm" onClick={handleNewChat} className="text-slate-500 hover:text-slate-900">
+                    <Button variant="ghost" size="sm" onClick={handleNewChat} className="text-slate-500 hover:text-blue-600 hover:bg-blue-50">
                         <Plus className="w-4 h-4 mr-2" />
                         New Chat
                     </Button>
@@ -497,7 +483,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-6 pb-32" ref={scrollRef}>
+            <div className="flex-1 overflow-y-auto p-4 space-y-6 pb-40" ref={scrollRef}>
                 {messages.map((msg, idx) => (
                     <div key={idx} className={cn(
                         "flex gap-4 max-w-[85%]",
@@ -547,10 +533,40 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                 )}
             </div>
 
+            {/* Upgrade Modal Overlay */}
+            {showUpgradeModal && (
+                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-2xl shadow-xl border border-blue-100 p-6 max-w-sm w-full text-center animate-in fade-in zoom-in duration-200">
+                        <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-600">
+                            <Sparkles className="w-6 h-6" />
+                        </div>
+                        <h3 className="text-xl font-bold text-slate-900 mb-2">Upgrade to Pro</h3>
+                        <p className="text-slate-600 mb-6">
+                            You've reached your daily limit of free AI interactions. Upgrade to Transfer Tracker Pro for unlimited access.
+                        </p>
+                        <div className="space-y-3">
+                            <Button
+                                onClick={() => navigate('/subscription')}
+                                className="w-full bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white shadow-lg shadow-blue-500/25"
+                            >
+                                View Plans
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                onClick={() => setShowUpgradeModal(false)}
+                                className="w-full text-slate-500 hover:text-slate-700"
+                            >
+                                Maybe Later
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Floating Input Area */}
             {/* Floating Input Area */}
-            <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 pt-0 bg-gradient-to-t from-white via-white/80 to-transparent">
-                <div className="liquid-glass rounded-[26px] p-2 flex flex-col gap-0 transition-all focus-within:ring-2 focus-within:ring-blue-100/50">
+            <div className="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-2 bg-gradient-to-t from-white via-white/95 to-transparent pointer-events-none">
+                <div className="liquid-glass rounded-[20px] p-1.5 flex flex-col gap-0 transition-all focus-within:ring-2 focus-within:ring-blue-100/50 pointer-events-auto">
 
                     {/* Attachments Preview */}
                     {attachments.length > 0 && (
@@ -586,7 +602,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                                 handleSend();
                             }
                         }}
-                        className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-3 py-1 h-auto min-h-[20px] max-h-32 resize-none text-slate-900 placeholder:text-slate-500 text-base"
+                        className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-3 py-2 h-auto min-h-[36px] max-h-24 resize-none text-slate-900 placeholder:text-slate-500 text-sm"
                     />
 
                     <div className="flex justify-between items-center px-1">
@@ -597,12 +613,12 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                                         <Plus className="w-5 h-5" />
                                     </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="start" className="w-56 p-2">
-                                    <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
+                                <DropdownMenuContent align="start" className="w-56 p-2 bg-white border border-slate-200 shadow-lg">
+                                    <DropdownMenuItem onClick={() => fileInputRef.current?.click()} className="cursor-pointer hover:bg-blue-50 hover:text-blue-700 text-slate-700 focus:bg-blue-50 focus:text-blue-700">
                                         <Paperclip className="w-4 h-4 mr-2" />
                                         Upload file
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
+                                    <DropdownMenuItem onClick={() => fileInputRef.current?.click()} className="cursor-pointer hover:bg-blue-50 hover:text-blue-700 text-slate-700 focus:bg-blue-50 focus:text-blue-700">
                                         <ImageIcon className="w-4 h-4 mr-2" />
                                         Upload photo
                                     </DropdownMenuItem>
@@ -610,34 +626,23 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                             </DropdownMenu>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                            <Button
-                                onClick={handleVoiceInput}
-                                variant="ghost"
-                                size="icon"
-                                className={cn(
-                                    "rounded-full h-8 w-8 text-slate-600 hover:bg-slate-200/50 shrink-0",
-                                    isRecording && "bg-red-100 text-red-600 animate-pulse"
-                                )}
-                            >
-                                <Mic className="w-5 h-5" />
-                            </Button>
 
-                            <Button
-                                onClick={handleSend}
-                                disabled={loading || (!input.trim() && attachments.length === 0)}
-                                className={cn(
-                                    "rounded-full h-8 w-8 p-0 bg-blue-600 hover:bg-blue-700 text-white shrink-0 shadow-sm flex items-center justify-center transition-all",
-                                    (input.trim() || attachments.length > 0) ? "opacity-100" : "opacity-100" // Always visible as per design, but maybe disabled if empty?
-                                )}
-                            >
-                                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 ml-0.5" />}
-                            </Button>
-                        </div>
+
+                        <Button
+                            onClick={handleSend}
+                            disabled={loading || (!input.trim() && attachments.length === 0)}
+                            className={cn(
+                                "rounded-full h-8 w-8 p-0 bg-blue-600 hover:bg-blue-700 text-white shrink-0 shadow-sm flex items-center justify-center transition-all",
+                                (input.trim() || attachments.length > 0) ? "opacity-100" : "opacity-100" // Always visible as per design, but maybe disabled if empty?
+                            )}
+                        >
+                            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 ml-0.5" />}
+                        </Button>
                     </div>
                 </div>
-                <div className="text-center mt-1">
-                    <p className="text-[9px] text-slate-400">
+
+                <div className="text-center mt-1 pointer-events-none">
+                    <p className="text-[10px] text-slate-400">
                         AI can make mistakes. Check important info.
                     </p>
                 </div>
@@ -651,7 +656,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                 onChange={handleFileSelect}
                 accept=".pdf,image/*,.txt,.doc,.docx"
             />
-        </div>
+        </div >
     );
 };
 
