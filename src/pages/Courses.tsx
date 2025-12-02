@@ -12,7 +12,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreHorizontal, Plus, Trash2, Sparkles, Loader2, Upload, Pencil, GraduationCap, ChevronDown, ChevronUp } from 'lucide-react';
 import { extractCoursesFromText } from '@/lib/gemini';
 import { extractTextFromPdf } from '@/lib/pdf';
-import { isPro } from '@/lib/subscription';
 import { DndContext, DragEndEvent, useDraggable, useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -59,8 +58,8 @@ const DraggableCourse = ({ course, onGradeChange, onStatusChange, onDelete, onEd
     return (
         <div ref={setNodeRef} style={style} {...listeners} {...attributes} className="touch-none">
             <div className={`p-4 flex items-center justify-between liquid-glass transition-all group cursor-grab active:cursor-grabbing border-l-4 ${course.status === 'Completed' ? 'border-l-green-500' :
-                    course.status === 'Enrolled' ? 'border-l-blue-500' :
-                        'border-l-slate-300'
+                course.status === 'Enrolled' ? 'border-l-blue-500' :
+                    'border-l-slate-300'
                 } hover:-translate-y-1 hover:shadow-md`}>
                 <div>
                     <h3 className="font-sans font-medium text-lg text-slate-900">{course.course_name}</h3>
@@ -193,7 +192,6 @@ const Courses = () => {
     const navigate = useNavigate();
     const { toast } = useToast();
 
-    const [showUpgradeModal, setShowUpgradeModal] = useState(false);
     const [universities, setUniversities] = useState<string[]>([]);
     const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
 
@@ -243,19 +241,7 @@ const Courses = () => {
         }
     };
 
-    const handleAddUniversity = async () => {
-        const isProUser = await isPro();
-        if (!isProUser) {
-            setShowUpgradeModal(true);
-            return;
-        }
 
-        // Mock adding a university for Pro users
-        toast({
-            title: "Feature Unlocked",
-            description: "Multi-university planning is active. (Mock: New university added)",
-        });
-    };
 
     const handleStatusChange = async (courseId: string, newStatus: UserCourse['status']) => {
         try {
@@ -639,9 +625,30 @@ const Courses = () => {
         }
     };
 
-    const semesters = [
-        'First Semester', 'Second Semester', 'Third Semester', 'Fourth Semester'
-    ];
+    // Dynamic semester generation
+    const maxSemester = courses.reduce((max, course) => {
+        const match = course.semester?.match(/(\d+)/);
+        if (match) {
+            const num = parseInt(match[1]);
+            return num > max ? num : max;
+        }
+        // Handle word-based semesters
+        if (course.semester === 'First Semester') return Math.max(max, 1);
+        if (course.semester === 'Second Semester') return Math.max(max, 2);
+        if (course.semester === 'Third Semester') return Math.max(max, 3);
+        if (course.semester === 'Fourth Semester') return Math.max(max, 4);
+        if (course.semester === 'Fifth Semester') return Math.max(max, 5);
+        if (course.semester === 'Sixth Semester') return Math.max(max, 6);
+        if (course.semester === 'Seventh Semester') return Math.max(max, 7);
+        if (course.semester === 'Eighth Semester') return Math.max(max, 8);
+        return max;
+    }, 4); // Default to at least 4 semesters
+
+    const semesters = Array.from({ length: maxSemester }, (_, i) => {
+        const num = i + 1;
+        const ordinal = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'][i] || `${num}th`;
+        return `${ordinal} Semester`;
+    });
 
     const handleUpdateCourse = async () => {
         if (!editingCourse) return;
@@ -721,7 +728,7 @@ const Courses = () => {
                                 <DialogHeader>
                                     <DialogTitle className="text-slate-900">Import from Transfer Guide</DialogTitle>
                                     <DialogDescription className="text-slate-500">
-                                        Paste the text from your college's transfer guide PDF or website. AI will extract the courses for you.
+                                        Upload your college's transfer guide PDF. AI will extract and organize the courses for you.
                                     </DialogDescription>
                                 </DialogHeader>
                                 <div className="grid gap-4 py-4">

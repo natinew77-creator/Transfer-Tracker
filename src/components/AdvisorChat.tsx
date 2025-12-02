@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/sheet";
 import { History, MoreVertical, Pencil, Trash2, Check } from 'lucide-react';
 import { extractTextFromPdf } from '@/lib/pdf';
-import { incrementAiInteraction, isPro } from '@/lib/subscription';
 import { useNavigate } from 'react-router-dom';
 
 interface AdvisorChatProps {
@@ -56,7 +55,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     const [editTitleInput, setEditTitleInput] = useState('');
     const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null);
     const [editInput, setEditInput] = useState('');
-    const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+
 
     const scrollRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -287,15 +286,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     const handleSend = async () => {
         if ((!input.trim() && attachments.length === 0) || !sessionId) return;
 
-        // Check subscription limits
-        const isProUser = await isPro();
-        if (!isProUser) {
-            const canChat = await incrementAiInteraction();
-            if (!canChat) {
-                setShowUpgradeModal(true);
-                return;
-            }
-        }
+
 
         // Construct message content including attachments
         let messageContent = input;
@@ -653,35 +644,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                 )}
             </div>
 
-            {/* Upgrade Modal Overlay */}
-            {showUpgradeModal && (
-                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-2xl shadow-xl border border-blue-100 p-6 max-w-sm w-full text-center animate-in fade-in zoom-in duration-200">
-                        <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-600">
-                            <Sparkles className="w-6 h-6" />
-                        </div>
-                        <h3 className="text-xl font-bold text-slate-900 mb-2">Upgrade to Pro</h3>
-                        <p className="text-slate-600 mb-6">
-                            You've reached your daily limit of free AI interactions. Upgrade to Transfer Tracker Pro for unlimited access.
-                        </p>
-                        <div className="space-y-3">
-                            <Button
-                                onClick={() => navigate('/subscription')}
-                                className="w-full bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white shadow-lg shadow-blue-500/25"
-                            >
-                                View Plans
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                onClick={() => setShowUpgradeModal(false)}
-                                className="w-full text-slate-500 hover:text-slate-700"
-                            >
-                                Maybe Later
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            )}
+
 
             {/* Floating Input Area */}
             {/* Floating Input Area */}

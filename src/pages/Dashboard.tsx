@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Sparkles, Loader2, ArrowRight, PartyPopper, Trophy, GraduationCap } from 'lucide-react';
+import { Sparkles, Loader2, ArrowRight, PartyPopper, Trophy, GraduationCap, X } from 'lucide-react';
 import {
   RadialBarChart,
   RadialBar,
@@ -43,7 +43,7 @@ interface OnboardingData {
   };
 }
 
-import { isPro } from '@/lib/subscription';
+
 import DegreeAudit from '@/components/DegreeAudit';
 
 const Dashboard = () => {
@@ -51,25 +51,21 @@ const Dashboard = () => {
   const [onboardingData, setOnboardingData] = useState<OnboardingData | null>(null);
   const [loading, setLoading] = useState(true);
   const [studentName, setStudentName] = useState('Student');
-  const [isProUser, setIsProUser] = useState(false);
   const [programRequirements, setProgramRequirements] = useState<{
     gen_ed: number;
     major: number;
     elective: number;
   } | undefined>(undefined);
+  const [showTip, setShowTip] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
     checkAuth();
     loadData();
-    checkSubscription(); // Call check
   }, []);
 
-  const checkSubscription = async () => {
-    const pro = await isPro();
-    setIsProUser(pro);
-  };
+
 
   const checkAuth = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -261,6 +257,32 @@ const Dashboard = () => {
           <span>{onboardingData?.community_college}</span>
         </div>
       </div>
+
+      {/* Quick Tip Banner */}
+      {showTip && (
+        <div className="liquid-glass p-6 relative overflow-hidden animate-in fade-in slide-in-from-top-2 duration-500">
+          <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+            <Sparkles className="w-32 h-32 text-yellow-500" />
+          </div>
+          <div className="relative z-10 flex items-start gap-5">
+            <div className="rounded-2xl bg-yellow-100/80 p-3 shrink-0 shadow-sm backdrop-blur-sm">
+              <Sparkles className="h-6 w-6 text-yellow-600" />
+            </div>
+            <div className="flex-1 pt-1">
+              <h3 className="text-lg font-bold text-slate-900 mb-1">Quick Tip!</h3>
+              <p className="text-slate-600 leading-relaxed">
+                Head over to <button onClick={() => navigate('/courses')} className="font-bold text-blue-600 hover:underline hover:text-blue-700 transition-colors">My Courses</button> to upload your college's transfer guide and automatically fill your roadmap.
+              </p>
+            </div>
+            <button
+              onClick={() => setShowTip(false)}
+              className="text-slate-400 hover:text-slate-600 transition-colors p-2 hover:bg-slate-100/50 rounded-full"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Success Banner */}
       {completedCredits >= requiredCredits && (

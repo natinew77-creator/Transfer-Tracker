@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
+import { CollegeCombobox } from '@/components/CollegeCombobox';
+import { MajorCombobox } from '@/components/MajorCombobox';
 import { ChevronRight, ChevronLeft, GraduationCap, Check } from 'lucide-react';
 
 const US_STATES = [
@@ -151,11 +153,11 @@ const Onboarding = () => {
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div className="space-y-2">
-                <Label htmlFor="state" className="text-lg font-semibold text-slate-700">
+                <Label htmlFor="state" className="text-lg font-semibold text-slate-900">
                   Select Your State
                 </Label>
                 <Select value={state} onValueChange={setState}>
-                  <SelectTrigger className="border-2 h-12">
+                  <SelectTrigger className="border-2 h-12 bg-white text-slate-900">
                     <SelectValue placeholder="Choose a state" />
                   </SelectTrigger>
                   <SelectContent className="max-h-64">
@@ -173,15 +175,14 @@ const Onboarding = () => {
           {step === 2 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div className="space-y-2">
-                <Label htmlFor="college" className="text-lg font-semibold">
+                <Label htmlFor="college" className="text-lg font-semibold text-slate-900">
                   Current Community College
                 </Label>
-                <Input
-                  id="college"
-                  placeholder="e.g., Santa Monica College"
+                <CollegeCombobox
                   value={communityCollege}
-                  onChange={(e) => setCommunityCollege(e.target.value)}
-                  className="border-2 h-12"
+                  onChange={setCommunityCollege}
+                  placeholder="Search for your community college..."
+                  label="Community College"
                 />
               </div>
             </div>
@@ -190,15 +191,14 @@ const Onboarding = () => {
           {step === 3 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div className="space-y-2">
-                <Label htmlFor="university" className="text-lg font-semibold">
+                <Label htmlFor="university" className="text-lg font-semibold text-slate-900">
                   Target University
                 </Label>
-                <Input
-                  id="university"
-                  placeholder="e.g., UCLA"
+                <CollegeCombobox
                   value={targetUniversity}
-                  onChange={(e) => setTargetUniversity(e.target.value)}
-                  className="border-2 h-12"
+                  onChange={setTargetUniversity}
+                  placeholder="Search for your target university..."
+                  label="Target University"
                 />
               </div>
             </div>
@@ -207,21 +207,10 @@ const Onboarding = () => {
           {step === 4 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div className="space-y-2">
-                <Label htmlFor="major" className="text-lg font-semibold">
+                <Label htmlFor="major" className="text-lg font-semibold text-slate-900">
                   Intended Major
                 </Label>
-                <Select value={major} onValueChange={setMajor}>
-                  <SelectTrigger className="border-2 h-12">
-                    <SelectValue placeholder="Choose your major" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {MAJORS.map(m => (
-                      <SelectItem key={m} value={m}>
-                        {m}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <MajorCombobox value={major} onChange={setMajor} />
                 {major && (
                   <p className="text-sm text-muted-foreground mt-2">
                     You can upload your transfer guide in the next step.
@@ -236,7 +225,7 @@ const Onboarding = () => {
               <Button
                 variant="outline"
                 onClick={handleBack}
-                className="border-2"
+                className="border-2 bg-white text-slate-900 hover:bg-slate-50"
               >
                 <ChevronLeft className="w-4 h-4 mr-1" />
                 Back
@@ -266,7 +255,7 @@ const Onboarding = () => {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </div >
   );
 };
 
