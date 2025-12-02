@@ -1,36 +1,34 @@
-# Transfer Tracker
+# Transfer Tracker 🎓
 
-### Your Path to University Success
+### Built by Students, For Students
 
-[![Live Demo](https://img.shields.io/badge/demo-online-green.svg)](YOUR_LIVE_DEMO_LINK_HERE)
+[![Live Demo](https://img.shields.io/badge/demo-online-green.svg)](https://transfer-tracker-demo.vercel.app) <!-- Replace with actual link -->
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Transfer Tracker** is a comprehensive dashboard designed to empower community college students in their journey to university transfer. It simplifies the complex process of tracking course requirements, monitoring grades, and visualizing progress toward transfer goals.
+**Transfer Tracker** is the intelligent roadmap for community college students. Built by a transfer student who lived the struggle, it simplifies the complex journey to university admission. Stop guessing and start planning with a tool that understands your goals.
 
 ---
 
-## Key Features
+## ✨ Key Features
 
--   **Visual Progress Dashboard**: Get an instant snapshot of your transfer readiness with intuitive progress bars and status indicators.
--   **Smart Course Tracking**: Easily manage your course load. Track status (Not Started, Enrolled, Completed) and record grades.
--   **Goal-Oriented Design**: Set your current community college, target university, and major to keep your eyes on the prize.
--   **Personalized Advice**: Receive dynamic, data-driven recommendations based on your current progress and remaining requirements.
--   **Secure Authentication**: Robust user accounts powered by Supabase Auth ensure your data is private and secure.
--   **Responsive Interface**: A beautiful, mobile-friendly design built with Tailwind CSS and Shadcn UI.
+-   **🤖 AI Academic Advisor**: Chat with a context-aware AI that knows your courses and goals. Upload transcripts (PDF/Images), ask "what if" questions, and even **edit your past messages** to explore different scenarios.
+-   **📋 Intelligent Task Management**: Stay on top of deadlines with a Kanban-style task board. Features **color-coded status accents**, AI-powered task creation, and smart reminders.
+-   **💎 Premium "Liquid Glass" UI**: Experience a modern, fluid interface with **floating buttons**, glassmorphism effects, and smooth animations that make planning feel effortless.
+-   **📊 Visual Progress Dashboard**: Track your GPA, credit progress, and transfer readiness at a glance with beautiful charts and gauges.
+-   **🎯 Target University Roadmap**: Keep your eyes on the prize. Set your target university and major to get personalized recommendations.
+-   **🔒 Secure & Private**: Your academic data is encrypted and stored securely using Supabase Auth.
 
-## Tech Stack
+## 🛠️ Tech Stack
 
-This project is built with a modern, performance-focused technology stack:
+Built with a modern, performance-focused stack:
 
 -   **Frontend**: [React](https://react.dev/) (Vite), [TypeScript](https://www.typescriptlang.org/)
--   **Styling**: [Tailwind CSS](https://tailwindcss.com/), [Shadcn UI](https://ui.shadcn.com/)
--   **Backend / Database**: [Supabase](https://supabase.com/) (PostgreSQL, Auth)
--   **State Management**: React Query (TanStack Query)
--   **Icons**: Lucide React
+-   **AI**: [Google Gemini](https://deepmind.google/technologies/gemini/) (Context-aware advising)
+-   **Styling**: [Tailwind CSS](https://tailwindcss.com/), [Shadcn UI](https://ui.shadcn.com/) (Custom "Liquid Glass" Theme)
+-   **Backend**: [Supabase](https://supabase.com/) (PostgreSQL, Auth, Realtime)
+-   **State**: React Query (TanStack Query)
 
-## Getting Started
-
-To run this project locally, follow these steps:
+## 🚀 Getting Started
 
 1.  **Clone the repository**
     ```bash
@@ -41,29 +39,25 @@ To run this project locally, follow these steps:
 2.  **Install dependencies**
     ```bash
     npm install
-    # or
-    bun install
     ```
 
 3.  **Environment Setup**
-    Create a `.env` file in the root directory and add your Supabase credentials:
+    Create a `.env` file with your credentials:
     ```env
     VITE_SUPABASE_URL=your_supabase_url
     VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+    VITE_GEMINI_API_KEY=your_gemini_api_key
     ```
 
-4.  **Run the development server**
+4.  **Run the dev server**
     ```bash
     npm run dev
     ```
 
-5.  **Open in Browser**
-    Navigate to `http://localhost:8080` to view the application.
-
 ## 🤝 Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome! This is a tool for students, by students. Feel free to open an issue or submit a Pull Request.
 
 ---
 
-*Built with ❤️ for students, by student.*
+*Built by Natneal B.*
