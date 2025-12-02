@@ -36,87 +36,240 @@ const Landing = () => {
                         onClick={() => navigate('/auth')}
                         className="liquid-button px-6 font-medium"
                     >
-                        Get Started
+                        Start Tracking Free
                     </Button>
                 </div>
             </nav>
 
             {/* Hero Section */}
-            <section className="container mx-auto px-6 py-24 md:py-32 relative">
+            <section className="container mx-auto px-6 py-12 md:py-24 relative">
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-blue-100/50 blur-[120px] rounded-full pointer-events-none" />
 
-                <div className="max-w-5xl mx-auto space-y-12 relative z-10 text-center md:text-left">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-blue-100 bg-white text-sm font-medium text-blue-700 shadow-sm mx-auto md:mx-0">
-                        <Sparkles className="w-4 h-4 text-blue-600" />
-                        <span>AI-Powered Transfer Planning</span>
+                <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center relative z-10">
+                    <div className="space-y-8 text-center lg:text-left">
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-blue-100 bg-white text-sm font-medium text-blue-700 shadow-sm mx-auto lg:mx-0">
+                            <Sparkles className="w-4 h-4 text-blue-600" />
+                            <span>AI-Powered Transfer Planning</span>
+                        </div>
+
+                        <h1 className="text-5xl md:text-7xl font-bold tracking-tighter leading-[1.1] text-slate-900">
+                            From Community College <br />
+                            <span className="text-slate-500">to University.</span>
+                        </h1>
+
+                        <p className="text-xl text-slate-600 max-w-xl leading-relaxed mx-auto lg:mx-0">
+                            Stop guessing. Start planning. The intelligent roadmap for your academic journey.
+                        </p>
+
+                        <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                            <Button
+                                size="lg"
+                                onClick={() => navigate('/auth')}
+                                className="liquid-button text-lg h-14 px-8 font-semibold tracking-tight"
+                            >
+                                Start Tracking Free <ArrowRight className="ml-2 w-5 h-5" />
+                            </Button>
+                        </div>
                     </div>
 
-                    <h1 className="text-6xl md:text-8xl font-bold tracking-tighter leading-[0.9] text-slate-900">
-                        From Community College <br />
-                        <span className="text-slate-500">to University.</span>
-                    </h1>
+                    {/* Dashboard Mockup */}
+                    <div className="relative mx-auto w-full max-w-[600px] lg:max-w-none perspective-1000">
+                        <div className="liquid-glass p-6 rotate-y-[-5deg] rotate-x-[5deg] hover:rotate-0 hover:scale-105 hover:-translate-y-4 transition-all duration-700 ease-out shadow-2xl bg-white/80 backdrop-blur-xl border-white/60 group">
+                            {/* Mockup Header */}
+                            <div className="flex items-center justify-between mb-8 border-b border-slate-100 pb-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">N</div>
+                                    <div>
+                                        <div className="h-4 w-32 bg-slate-200 rounded animate-pulse mb-1"></div>
+                                        <div className="h-3 w-24 bg-slate-100 rounded"></div>
+                                    </div>
+                                </div>
+                                <div className="flex gap-2">
+                                    <div className="w-8 h-8 rounded-full bg-slate-100"></div>
+                                    <div className="w-8 h-8 rounded-full bg-slate-100"></div>
+                                </div>
+                            </div>
 
-                    <p className="text-xl md:text-2xl text-slate-600 max-w-2xl leading-relaxed mx-auto md:mx-0">
-                        Stop guessing. Start planning. The intelligent roadmap for your academic journey.
-                    </p>
+                            {/* Mockup Content - 3 Column Grid */}
+                            <div className="grid grid-cols-3 gap-4 mb-6">
+                                {/* GPA Card */}
+                                <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col items-center justify-center">
+                                    <p className="text-xs font-bold text-slate-500 mb-2">GPA</p>
+                                    <div className="relative w-20 h-10 overflow-hidden mb-2">
+                                        <div className="absolute top-0 left-0 w-20 h-20 rounded-full border-[6px] border-slate-100"></div>
+                                        <div className="absolute top-0 left-0 w-20 h-20 rounded-full border-[6px] border-blue-500 border-b-transparent border-l-transparent transform -rotate-45"></div>
+                                    </div>
+                                    <p className="text-xl font-bold text-slate-900">3.8</p>
+                                </div>
 
-                    <div className="flex flex-col sm:flex-row gap-6 pt-8 justify-center md:justify-start">
-                        <Button
-                            size="lg"
-                            onClick={() => navigate('/auth')}
-                            className="liquid-button text-lg h-16 px-10 font-semibold tracking-tight"
-                        >
-                            Start Tracking Free <ArrowRight className="ml-2 w-5 h-5" />
-                        </Button>
+                                {/* Progress Card */}
+                                <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col items-center justify-center">
+                                    <p className="text-xs font-bold text-slate-500 mb-2">Progress</p>
+                                    <div className="relative w-16 h-16 mb-2 flex items-center justify-center">
+                                        <div className="absolute inset-0 rounded-full border-[6px] border-slate-100"></div>
+                                        <div className="absolute inset-0 rounded-full border-[6px] border-blue-500 border-l-transparent transform -rotate-45"></div>
+                                        <span className="text-xs font-bold">75%</span>
+                                    </div>
+                                </div>
+
+                                {/* Breakdown Card */}
+                                <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col items-center justify-center">
+                                    <p className="text-xs font-bold text-slate-500 mb-2">Courses</p>
+                                    <div className="flex items-end gap-2 h-16 pb-2">
+                                        <div className="w-3 bg-slate-200 rounded-t-sm h-[40%]"></div>
+                                        <div className="w-3 bg-blue-300 rounded-t-sm h-[60%]"></div>
+                                        <div className="w-3 bg-blue-600 rounded-t-sm h-[80%]"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Advisor Insight Mockup */}
+                            <div className="bg-blue-50/50 rounded-2xl p-4 border border-blue-100 flex items-start gap-3">
+                                <div className="p-2 bg-blue-100 rounded-lg text-blue-600 shrink-0">
+                                    <Sparkles className="w-4 h-4" />
+                                </div>
+                                <div className="space-y-2 w-full">
+                                    <div className="h-3 w-[90%] bg-blue-200/50 rounded"></div>
+                                    <div className="h-3 w-[70%] bg-blue-200/50 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Floating Elements */}
+                        <div className="absolute -right-8 top-1/3 liquid-glass p-4 shadow-xl animate-bounce duration-[3000ms]">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-green-100 rounded-lg text-green-600">
+                                    <CheckCircle2 className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-bold text-slate-900">Transfer Ready!</p>
+                                    <p className="text-xs text-slate-500">All reqs met</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
 
             {/* Features Section */}
-            <section className="container mx-auto px-6 py-32">
+            <section className="container mx-auto px-6 py-24">
+                <div className="text-center max-w-3xl mx-auto mb-16">
+                    <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-6">Everything You Need to Transfer</h2>
+                    <p className="text-xl text-slate-600">A complete toolkit designed for community college students.</p>
+                </div>
+
                 <div className="grid md:grid-cols-3 gap-8">
-                    {[
-                        {
-                            icon: Upload,
-                            title: "AI Transcript Import",
-                            desc: "Upload your PDF transcript. We instantly extract your courses and grades."
-                        },
-                        {
-                            icon: Map,
-                            title: "Interactive Planning",
-                            desc: "Drag and drop courses to build your perfect semester-by-semester roadmap."
-                        },
-                        {
-                            icon: BarChart3,
-                            title: "Real-Time Analytics",
-                            desc: "Visualize your GPA, credit progress, and course breakdown instantly."
-                        },
-                        {
-                            icon: CheckCircle2,
-                            title: "Smart Task Manager",
-                            desc: "AI-powered to-do list that organizes your deadlines, applications, and exams."
-                        },
-                        {
-                            icon: Target,
-                            title: "Degree Audit",
-                            desc: "Track your progress against specific Gen Ed, Major, and Elective requirements."
-                        },
-                        {
-                            icon: Sparkles,
-                            title: "AI Advisor Chat",
-                            desc: "24/7 guidance on transfer policies, course equivalencies, and GPA improvement."
-                        }
-                    ].map((feature, i) => (
-                        <div key={i} className="liquid-glass p-8 group">
-                            <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                                <feature.icon className="w-6 h-6 text-blue-600" />
-                            </div>
-                            <h3 className="text-2xl font-bold mb-4 text-slate-900">{feature.title}</h3>
-                            <p className="text-slate-600 leading-relaxed">
-                                {feature.desc}
-                            </p>
+                    {/* Group 1: Automate Your Setup */}
+                    <div className="space-y-8">
+                        <h3 className="text-2xl font-bold text-slate-900 px-4 border-l-4 border-blue-500">Automate Your Setup</h3>
+                        <div className="space-y-6">
+                            {[
+                                {
+                                    icon: Upload,
+                                    title: "AI Transcript Import",
+                                    desc: "Upload your PDF transcript. We instantly extract your courses and grades."
+                                },
+                                {
+                                    icon: BarChart3,
+                                    title: "Real-Time Analytics",
+                                    desc: "Visualize your GPA, credit progress, and course breakdown instantly."
+                                }
+                            ].map((feature, i) => (
+                                <div key={i} className="liquid-glass p-8 group hover:border-blue-200/50">
+                                    <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                                        <feature.icon className="w-6 h-6 text-blue-600" />
+                                    </div>
+                                    <h4 className="text-xl font-bold mb-2 text-slate-900">{feature.title}</h4>
+                                    <p className="text-slate-600 leading-relaxed text-sm">
+                                        {feature.desc}
+                                    </p>
+                                </div>
+                            ))}
                         </div>
-                    ))}
+                    </div>
+
+                    {/* Group 2: Build Your Perfect Roadmap */}
+                    <div className="space-y-8">
+                        <h3 className="text-2xl font-bold text-slate-900 px-4 border-l-4 border-violet-500">Build Your Roadmap</h3>
+                        <div className="space-y-6">
+                            {[
+                                {
+                                    icon: Map,
+                                    title: "Interactive Planning",
+                                    desc: "Drag and drop courses to build your perfect semester-by-semester roadmap."
+                                },
+                                {
+                                    icon: Target,
+                                    title: "Degree Audit",
+                                    desc: "Track your progress against specific Gen Ed, Major, and Elective requirements."
+                                }
+                            ].map((feature, i) => (
+                                <div key={i} className="liquid-glass p-8 group hover:border-violet-200/50">
+                                    <div className="w-12 h-12 bg-violet-50 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                                        <feature.icon className="w-6 h-6 text-violet-600" />
+                                    </div>
+                                    <h4 className="text-xl font-bold mb-2 text-slate-900">{feature.title}</h4>
+                                    <p className="text-slate-600 leading-relaxed text-sm">
+                                        {feature.desc}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Group 3: Get AI Guidance */}
+                    <div className="space-y-8">
+                        <h3 className="text-2xl font-bold text-slate-900 px-4 border-l-4 border-emerald-500">Get AI Guidance</h3>
+                        <div className="space-y-6">
+                            {[
+                                {
+                                    icon: Sparkles,
+                                    title: "AI Advisor Chat",
+                                    desc: "24/7 guidance on transfer policies, course equivalencies, and GPA improvement."
+                                },
+                                {
+                                    icon: CheckCircle2,
+                                    title: "Smart Task Manager",
+                                    desc: "AI-powered to-do list that organizes your deadlines, applications, and exams."
+                                }
+                            ].map((feature, i) => (
+                                <div key={i} className="liquid-glass p-8 group hover:border-emerald-200/50">
+                                    <div className="w-12 h-12 bg-emerald-50 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                                        <feature.icon className="w-6 h-6 text-emerald-600" />
+                                    </div>
+                                    <h4 className="text-xl font-bold mb-2 text-slate-900">{feature.title}</h4>
+                                    <p className="text-slate-600 leading-relaxed text-sm">
+                                        {feature.desc}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Creator Story Section */}
+            <section className="container mx-auto px-6 py-24">
+                <div className="max-w-4xl mx-auto liquid-glass p-8 md:p-12 flex flex-col md:flex-row items-center gap-12">
+                    <div className="shrink-0">
+                        <div className="w-32 h-32 md:w-48 md:h-48 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 p-1 shadow-xl">
+                            <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-4xl md:text-6xl font-bold text-blue-600">
+                                N
+                            </div>
+                        </div>
+                    </div>
+                    <div className="text-center md:text-left space-y-6">
+                        <h2 className="text-2xl font-bold text-slate-900 mb-4">
+                            Built by Students, For Students
+                        </h2>
+                        <p className="text-lg text-slate-600 leading-relaxed">
+                            "Hi, I'm Natneal B. I created Transfer Tracker because navigating the community college transfer process was unnecessarily complicated. I built the tool I wish I had, a simple, intelligent roadmap, so you don't have to guess."
+                        </p>
+                        <div className="flex items-center justify-center md:justify-start gap-2 text-blue-600 font-medium">
+                            <User className="w-5 h-5" />
+                            <span>Natneal B, Founder</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -264,28 +417,7 @@ const Landing = () => {
                 </div>
             </section>
 
-            {/* Creator Story Section */}
-            <section className="container mx-auto px-6 py-24">
-                <div className="max-w-4xl mx-auto liquid-glass p-8 md:p-12 flex flex-col md:flex-row items-center gap-12">
-                    <div className="shrink-0">
-                        <div className="w-32 h-32 md:w-48 md:h-48 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 p-1 shadow-xl">
-                            <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-4xl md:text-6xl font-bold text-blue-600">
-                                N
-                            </div>
-                        </div>
-                    </div>
-                    <div className="text-center md:text-left space-y-6">
-                        <h2 className="text-3xl font-bold text-slate-900">Built By a Transfer Student, For Transfer Students</h2>
-                        <p className="text-lg text-slate-600 leading-relaxed">
-                            "Hi, I'm Natneal B. I created Transfer Tracker because navigating the community college transfer process was unnecessarily complicated. I built the tool I wish I had, a simple, intelligent roadmap, so you don't have to guess."
-                        </p>
-                        <div className="flex items-center justify-center md:justify-start gap-2 text-blue-600 font-medium">
-                            <User className="w-5 h-5" />
-                            <span>Natneal B, Founder</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
+
 
             {/* CTA Section */}
             <section className="container mx-auto px-6 py-32">
@@ -301,7 +433,7 @@ const Landing = () => {
                             onClick={() => navigate('/auth')}
                             className="liquid-button text-lg h-14 px-10 font-bold"
                         >
-                            Create Free Account
+                            Start Tracking Free
                         </Button>
                     </div>
                 </div>

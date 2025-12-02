@@ -54,6 +54,8 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
     const [editTitleInput, setEditTitleInput] = useState('');
+    const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null);
+    const [editInput, setEditInput] = useState('');
     const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -384,6 +386,99 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
         }
     };
 
+    const handleEditClick = (index: number, content: string) => {
+        setEditingMessageIndex(index);
+        setEditInput(content);
+    };
+
+    const handleCancelEdit = () => {
+        setEditingMessageIndex(null);
+        setEditInput('');
+    };
+
+    const handleSaveEdit = async (index: number) => {
+        if (!editInput.trim() || !sessionId) return;
+
+        // 1. Optimistic Update: Slice messages up to this index and update content
+        const newMessages = messages.slice(0, index + 1);
+        newMessages[index] = { ...newMessages[index], content: editInput };
+        setMessages(newMessages);
+        setEditingMessageIndex(null);
+        setLoading(true);
+
+        // 2. Backend Sync: Update this message and delete future ones
+        try {
+            // Get the message ID (we need to fetch it first or rely on order)
+            // Since we don't store IDs in state, we'll fetch all messages for session, order by created_at
+            const { data: dbMessages } = await supabase
+                .from('chat_messages')
+                .select('id, created_at')
+                .eq('session_id', sessionId)
+                .order('created_at', { ascending: true });
+
+            if (dbMessages && dbMessages[index]) {
+                const messageId = dbMessages[index].id;
+                const messageCreatedAt = dbMessages[index].created_at;
+
+                // Update the edited message
+                await supabase
+                    .from('chat_messages')
+                    .update({ content: editInput })
+                    .eq('id', messageId);
+
+                // Delete all messages created AFTER this one
+                await supabase
+                    .from('chat_messages')
+                    .delete()
+                    .eq('session_id', sessionId)
+                    .gt('created_at', messageCreatedAt);
+            }
+
+            // 3. Regenerate Response
+            // Add a placeholder for the new model response
+            setMessages(prev => [...prev, { role: 'model', content: '' }]);
+
+            const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+            if (!apiKey) throw new Error('API Key missing');
+
+            let fullResponse = '';
+            await streamChatWithAdvisor(
+                newMessages, // Use the truncated history with edited message
+                onboardingData,
+                (chunk) => {
+                    fullResponse += chunk;
+                    setMessages(prev => {
+                        const newMsgs = [...prev];
+                        newMsgs[newMsgs.length - 1].content = fullResponse;
+                        return newMsgs;
+                    });
+                },
+                tasks,
+                courses,
+                apiKey
+            );
+
+            // Save new model response
+            await supabase.from('chat_messages').insert({
+                session_id: sessionId,
+                role: 'model',
+                content: fullResponse
+            });
+
+            await supabase.from('chat_sessions').update({ updated_at: new Date().toISOString() }).eq('id', sessionId);
+
+        } catch (error) {
+            console.error("Error saving edit:", error);
+            toast({
+                title: "Error",
+                description: "Failed to update conversation.",
+                variant: "destructive"
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm h-[700px] flex flex-col relative overflow-hidden">
             {/* Header */}
@@ -487,7 +582,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                 {messages.map((msg, idx) => (
                     <div key={idx} className={cn(
                         "flex gap-4 max-w-[85%]",
-                        msg.role === 'user' ? "ml-auto flex-row-reverse" : ""
+                        msg.role === 'user' ? "ml-auto flex-row-reverse group" : ""
                     )}>
                         <div className={cn(
                             "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1",
@@ -496,25 +591,50 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                             {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                         </div>
                         <div className={cn(
-                            "text-sm leading-relaxed",
-                            msg.role === 'user' ? "text-slate-800 bg-slate-100 px-4 py-3 rounded-2xl rounded-tr-none" : "text-slate-800"
+                            "text-sm leading-relaxed relative",
+                            msg.role === 'user' ? "text-slate-800 bg-slate-100 px-4 py-3 rounded-2xl rounded-tr-none w-full" : "text-slate-800"
                         )}>
-                            {msg.role === 'user' ? (
-                                <div className="whitespace-pre-wrap">{msg.content}</div>
+                            {msg.role === 'user' && editingMessageIndex === idx ? (
+                                <div className="space-y-2">
+                                    <Textarea
+                                        value={editInput}
+                                        onChange={(e) => setEditInput(e.target.value)}
+                                        className="min-h-[80px] bg-white border-slate-200 focus-visible:ring-blue-500"
+                                    />
+                                    <div className="flex justify-end gap-2">
+                                        <Button size="sm" variant="ghost" onClick={handleCancelEdit} className="h-7 text-xs">Cancel</Button>
+                                        <Button size="sm" onClick={() => handleSaveEdit(idx)} className="h-7 text-xs bg-blue-600 hover:bg-blue-700 text-white">Save & Submit</Button>
+                                    </div>
+                                </div>
                             ) : (
-                                <ReactMarkdown
-                                    remarkPlugins={[remarkGfm]}
-                                    components={{
-                                        ul: ({ node, ...props }) => <ul className="list-disc pl-4 space-y-1 my-2" {...props} />,
-                                        ol: ({ node, ...props }) => <ol className="list-decimal pl-4 space-y-1 my-2" {...props} />,
-                                        li: ({ node, ...props }) => <li className="pl-1" {...props} />,
-                                        p: ({ node, ...props }) => <p className="mb-3 last:mb-0" {...props} />,
-                                        strong: ({ node, ...props }) => <span className="font-bold text-slate-900" {...props} />,
-                                        a: ({ node, ...props }) => <a className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer" {...props} />,
-                                    }}
-                                >
-                                    {msg.content}
-                                </ReactMarkdown>
+                                <>
+                                    {msg.role === 'user' ? (
+                                        <>
+                                            <div className="whitespace-pre-wrap">{msg.content}</div>
+                                            <button
+                                                onClick={() => handleEditClick(idx, msg.content)}
+                                                className="absolute -left-8 top-2 p-1.5 rounded-full bg-white shadow-sm border border-slate-300 text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all"
+                                                title="Edit message"
+                                            >
+                                                <Pencil className="w-3 h-3" />
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <ReactMarkdown
+                                            remarkPlugins={[remarkGfm]}
+                                            components={{
+                                                ul: ({ node, ...props }) => <ul className="list-disc pl-4 space-y-1 my-2" {...props} />,
+                                                ol: ({ node, ...props }) => <ol className="list-decimal pl-4 space-y-1 my-2" {...props} />,
+                                                li: ({ node, ...props }) => <li className="pl-1" {...props} />,
+                                                p: ({ node, ...props }) => <p className="mb-3 last:mb-0" {...props} />,
+                                                strong: ({ node, ...props }) => <span className="font-bold text-slate-900" {...props} />,
+                                                a: ({ node, ...props }) => <a className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer" {...props} />,
+                                            }}
+                                        >
+                                            {msg.content}
+                                        </ReactMarkdown>
+                                    )}
+                                </>
                             )}
                         </div>
                     </div>

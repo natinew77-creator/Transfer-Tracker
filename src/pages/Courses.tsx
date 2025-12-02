@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Plus, Trash2, Sparkles, Loader2, Upload, Pencil, GraduationCap } from 'lucide-react';
+import { MoreHorizontal, Plus, Trash2, Sparkles, Loader2, Upload, Pencil, GraduationCap, ChevronDown, ChevronUp } from 'lucide-react';
 import { extractCoursesFromText } from '@/lib/gemini';
 import { extractTextFromPdf } from '@/lib/pdf';
 import { isPro } from '@/lib/subscription';
@@ -58,7 +58,10 @@ const DraggableCourse = ({ course, onGradeChange, onStatusChange, onDelete, onEd
 
     return (
         <div ref={setNodeRef} style={style} {...listeners} {...attributes} className="touch-none">
-            <div className="p-4 flex items-center justify-between liquid-glass transition-all group cursor-grab active:cursor-grabbing">
+            <div className={`p-4 flex items-center justify-between liquid-glass transition-all group cursor-grab active:cursor-grabbing border-l-4 ${course.status === 'Completed' ? 'border-l-green-500' :
+                    course.status === 'Enrolled' ? 'border-l-blue-500' :
+                        'border-l-slate-300'
+                } hover:-translate-y-1 hover:shadow-md`}>
                 <div>
                     <h3 className="font-sans font-medium text-lg text-slate-900">{course.course_name}</h3>
                     <p className="text-sm text-slate-500 font-medium">{course.course_code}</p>
@@ -192,6 +195,7 @@ const Courses = () => {
 
     const [showUpgradeModal, setShowUpgradeModal] = useState(false);
     const [universities, setUniversities] = useState<string[]>([]);
+    const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
 
     useEffect(() => {
         checkAuth();
@@ -678,7 +682,18 @@ const Courses = () => {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-slate-900">My Courses</h1>
-                    <p className="text-slate-500 mt-1">Manage your academic plan and progress.</p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-slate-500">
+                        <p>Manage your academic plan and progress.</p>
+                        {onboardingData?.target_university && (
+                            <>
+                                <span className="hidden md:inline text-slate-300">•</span>
+                                <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/40 backdrop-blur-md border border-white/50 shadow-sm text-slate-800 text-sm font-medium hover:bg-white/60 transition-all cursor-default">
+                                    <GraduationCap className="w-4 h-4 text-blue-600" />
+                                    <span>Target: <span className="font-bold text-blue-700">{onboardingData.target_university}</span></span>
+                                </div>
+                            </>
+                        )}
+                    </div>
                 </div>
 
 
@@ -686,110 +701,116 @@ const Courses = () => {
 
 
 
-            <Card className="mb-8 liquid-glass border-none bg-transparent">
-                <CardHeader className="flex flex-row items-center justify-between">
+            <Card className="mb-8 liquid-glass border-none bg-transparent transition-all duration-300">
+                <CardHeader className="flex flex-row items-center justify-between cursor-pointer" onClick={() => setIsAddCourseOpen(!isAddCourseOpen)}>
                     <CardTitle className="flex items-center gap-2 text-slate-900">
-                        <Plus className="w-5 h-5 text-blue-600" />
+                        <div className={`p-1 rounded-full transition-colors ${isAddCourseOpen ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500'}`}>
+                            {isAddCourseOpen ? <ChevronUp className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                        </div>
                         Add Custom Course
                     </CardTitle>
-                    <Dialog open={isAiDialogOpen} onOpenChange={setIsAiDialogOpen}>
-                        <DialogTrigger asChild>
-                            <Button variant="outline" className="gap-2 bg-white border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 transition-colors">
-                                <Sparkles className="w-4 h-4" />
-                                AI Import
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent className="sm:max-w-[425px] bg-white">
-                            <DialogHeader>
-                                <DialogTitle className="text-slate-900">Import from Transfer Guide</DialogTitle>
-                                <DialogDescription className="text-slate-500">
-                                    Paste the text from your college's transfer guide PDF or website. AI will extract the courses for you.
-                                </DialogDescription>
-                            </DialogHeader>
-                            <div className="grid gap-4 py-4">
-                                <div className="flex items-center justify-center w-full">
-                                    <label
-                                        htmlFor="dropzone-file"
-                                        className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors"
-                                        onDragOver={handleDragOver}
-                                        onDrop={handleDrop}
-                                    >
-                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                            <Upload className="w-8 h-8 mb-2 text-slate-400" />
-                                            <p className="mb-2 text-sm text-slate-500"><span className="font-semibold">Click to upload PDF</span></p>
-                                            <p className="text-xs text-slate-500">or drag and drop</p>
+                    <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                        <Dialog open={isAiDialogOpen} onOpenChange={setIsAiDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" className="gap-2 bg-white border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 transition-colors">
+                                    <Sparkles className="w-4 h-4" />
+                                    AI Import
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-[425px] bg-white">
+                                <DialogHeader>
+                                    <DialogTitle className="text-slate-900">Import from Transfer Guide</DialogTitle>
+                                    <DialogDescription className="text-slate-500">
+                                        Paste the text from your college's transfer guide PDF or website. AI will extract the courses for you.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="grid gap-4 py-4">
+                                    <div className="flex items-center justify-center w-full">
+                                        <label
+                                            htmlFor="dropzone-file"
+                                            className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors"
+                                            onDragOver={handleDragOver}
+                                            onDrop={handleDrop}
+                                        >
+                                            <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                                <Upload className="w-8 h-8 mb-2 text-slate-400" />
+                                                <p className="mb-2 text-sm text-slate-500"><span className="font-semibold">Click to upload PDF</span></p>
+                                                <p className="text-xs text-slate-500">or drag and drop</p>
+                                            </div>
+                                            <input id="dropzone-file" type="file" className="hidden" accept=".pdf" onChange={handleFileUpload} />
+                                        </label>
+                                    </div>
+                                    <div className="relative">
+                                        <div className="absolute inset-0 flex items-center">
+                                            <span className="w-full border-t border-slate-200" />
                                         </div>
-                                        <input id="dropzone-file" type="file" className="hidden" accept=".pdf" onChange={handleFileUpload} />
-                                    </label>
-                                </div>
-                                <div className="relative">
-                                    <div className="absolute inset-0 flex items-center">
-                                        <span className="w-full border-t border-slate-200" />
+                                        <div className="relative flex justify-center text-xs uppercase">
+                                            <span className="bg-white px-2 text-slate-500">Or paste text</span>
+                                        </div>
                                     </div>
-                                    <div className="relative flex justify-center text-xs uppercase">
-                                        <span className="bg-white px-2 text-slate-500">Or paste text</span>
-                                    </div>
+                                    <Textarea
+                                        placeholder="Paste course text here..."
+                                        value={aiText}
+                                        onChange={(e) => setAiText(e.target.value)}
+                                        className="min-h-[100px] bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
+                                    />
                                 </div>
-                                <Textarea
-                                    placeholder="Paste course text here..."
-                                    value={aiText}
-                                    onChange={(e) => setAiText(e.target.value)}
-                                    className="min-h-[100px] bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
+                                <DialogFooter>
+                                    <Button onClick={handleAiImport} disabled={isAiLoading} className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                                        {isAiLoading ? (
+                                            <>
+                                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                                Analyzing...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Sparkles className="w-4 h-4 mr-2" />
+                                                Import Courses
+                                            </>
+                                        )}
+                                    </Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+                </CardHeader>
+                {isAddCourseOpen && (
+                    <CardContent className="animate-in slide-in-from-top-2 duration-200">
+                        <div className="flex gap-4 items-end bg-white/50 p-6 rounded-xl border border-slate-200/50 shadow-sm backdrop-blur-sm">
+                            <div className="flex-1 space-y-2">
+                                <label className="text-sm font-medium text-slate-700">Course Name</label>
+                                <Input
+                                    placeholder="e.g. Introduction to Psychology"
+                                    value={newCourseName}
+                                    onChange={(e) => setNewCourseName(e.target.value)}
+                                    className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
                                 />
                             </div>
-                            <DialogFooter>
-                                <Button onClick={handleAiImport} disabled={isAiLoading} className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                                    {isAiLoading ? (
-                                        <>
-                                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                            Analyzing...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Sparkles className="w-4 h-4 mr-2" />
-                                            Import Courses
-                                        </>
-                                    )}
-                                </Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex gap-4 items-end bg-white/50 p-6 rounded-xl border border-slate-200/50 shadow-sm backdrop-blur-sm">
-                        <div className="flex-1 space-y-2">
-                            <label className="text-sm font-medium text-slate-700">Course Name</label>
-                            <Input
-                                placeholder="e.g. Introduction to Psychology"
-                                value={newCourseName}
-                                onChange={(e) => setNewCourseName(e.target.value)}
-                                className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
-                            />
+                            <div className="w-48 space-y-2">
+                                <label className="text-sm font-medium text-slate-700">Course Code</label>
+                                <Input
+                                    placeholder="e.g. PSY 101"
+                                    value={newCourseCode}
+                                    onChange={(e) => setNewCourseCode(e.target.value)}
+                                    className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
+                                />
+                            </div>
+                            <div className="w-48 space-y-2">
+                                <label className="text-sm font-medium text-slate-700">Semester</label>
+                                <Input
+                                    placeholder="e.g. First Semester"
+                                    value={newCourseSemester}
+                                    onChange={(e) => setNewCourseSemester(e.target.value)}
+                                    className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
+                                />
+                            </div>
+                            <Button onClick={handleAddCourse} className="bg-blue-600 hover:bg-blue-700 text-white gap-2">
+                                <Plus className="w-4 h-4" />
+                                Add
+                            </Button>
                         </div>
-                        <div className="w-48 space-y-2">
-                            <label className="text-sm font-medium text-slate-700">Course Code</label>
-                            <Input
-                                placeholder="e.g. PSY 101"
-                                value={newCourseCode}
-                                onChange={(e) => setNewCourseCode(e.target.value)}
-                                className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
-                            />
-                        </div>
-                        <div className="w-48 space-y-2">
-                            <label className="text-sm font-medium text-slate-700">Semester</label>
-                            <Input
-                                placeholder="e.g. First Semester"
-                                value={newCourseSemester}
-                                onChange={(e) => setNewCourseSemester(e.target.value)}
-                                className="bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
-                            />
-                        </div>
-                        <Button onClick={handleAddCourse} className="bg-blue-600 hover:bg-blue-700 text-white gap-2">
-                            <Plus className="w-4 h-4" />
-                            Add
-                        </Button>
-                    </div>
-                </CardContent>
+                    </CardContent>
+                )}
             </Card>
 
             <DndContext onDragEnd={handleDragEnd}>

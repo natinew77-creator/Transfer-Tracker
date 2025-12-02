@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Sparkles, Loader2, ArrowRight } from 'lucide-react';
+import { Sparkles, Loader2, ArrowRight, PartyPopper, Trophy, GraduationCap } from 'lucide-react';
 import {
   RadialBarChart,
   RadialBar,
@@ -142,15 +142,56 @@ const Dashboard = () => {
     return (totalPoints / totalGradedCredits).toFixed(2);
   };
 
-  const getAdvice = () => {
-    const gpa = parseFloat(calculateGPA());
-    const completedCredits = courses.filter(c => c.status === 'Completed').reduce((sum, c) => sum + (c.credits || 3), 0);
+  const completedCredits = courses.filter(c => c.status === 'Completed').reduce((sum, c) => sum + (c.credits || 0), 0);
+  const requiredCredits = onboardingData?.required_credits || 60;
+  const gpa = parseFloat(calculateGPA());
 
-    if (completedCredits < 15) return "You're just getting started. Focus on completing your foundational courses first.";
-    if (gpa >= 3.5) return "Excellent work! Your GPA is strong. Consider looking into honors programs or scholarships.";
-    if (gpa >= 3.0) return "Good progress. Keep maintaining your grades to ensure a smooth transfer.";
-    return "Consider meeting with an advisor to discuss strategies for improving your GPA.";
-  };
+  const advice = useMemo(() => {
+    const getRandom = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)];
+
+    if (completedCredits >= (onboardingData?.required_credits || 60)) {
+      return getRandom([
+        "Congratulations! You have completed all your transfer requirements. You are ready to apply to your target university!",
+        "You've crossed the finish line! All requirements are met. Time to submit those applications!",
+        "Incredible work! You're fully transfer-ready. Good luck with your applications!",
+        "All systems go! Your roadmap is complete. You're ready for the next chapter."
+      ]);
+    }
+
+    if (completedCredits < 15) {
+      return getRandom([
+        "You're just getting started. Focus on completing your foundational courses first.",
+        "The journey of a thousand miles begins with a single step. Keep knocking out those gen-eds!",
+        "Great start! Focus on building a strong GPA in these early semesters.",
+        "Welcome to the start of your journey. Consistency is key right now."
+      ]);
+    }
+
+    if (gpa >= 3.5) {
+      return getRandom([
+        "Excellent work! Your GPA is strong. Consider looking into honors programs or scholarships.",
+        "You're performing at a top tier! Have you considered applying for merit-based transfer scholarships?",
+        "Outstanding academic performance! You'll be a competitive candidate for top universities.",
+        "Keep it up! Your high GPA opens doors to many competitive programs."
+      ]);
+    }
+
+    if (gpa >= 3.0) {
+      return getRandom([
+        "Good progress. Keep maintaining your grades to ensure a smooth transfer.",
+        "You're on the right track. Consistency will get you to your goal.",
+        "Solid work so far. Keep pushing to maintain or improve your standing.",
+        "You're doing well! A steady GPA is the key to a successful transfer."
+      ]);
+    }
+
+    return getRandom([
+      "Consider meeting with an advisor to discuss strategies for improving your GPA.",
+      "Don't get discouraged. Focus on retaking key courses or utilizing tutoring resources.",
+      "It's not too late to turn things around. Identify your weak spots and tackle them.",
+      "A few strong semesters can make a big difference. Focus on upward trends."
+    ]);
+  }, [completedCredits, gpa, onboardingData]);
 
   if (loading) {
     return (
@@ -160,9 +201,7 @@ const Dashboard = () => {
     );
   }
 
-  const completedCredits = courses.filter(c => c.status === 'Completed').reduce((sum, c) => sum + (c.credits || 0), 0);
-  const requiredCredits = onboardingData?.required_credits || 60;
-  const gpa = parseFloat(calculateGPA());
+
 
   // Data for GPA Gauge
   const gpaData = [
@@ -203,10 +242,18 @@ const Dashboard = () => {
 
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-900">
-          {onboardingData?.target_university ? `${onboardingData.target_university} Roadmap` : 'Transfer Roadmap'}
-        </h1>
-        <div className="flex items-center gap-3 mt-2 text-slate-500">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
+          <h1 className="text-3xl font-bold text-slate-900">
+            {onboardingData?.target_university ? `${onboardingData.target_university} Roadmap` : 'Transfer Roadmap'}
+          </h1>
+          {onboardingData?.target_university && (
+            <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/40 backdrop-blur-md border border-white/50 shadow-sm text-slate-800 text-sm font-medium hover:bg-white/60 transition-all cursor-default">
+              <GraduationCap className="w-4 h-4 text-blue-600" />
+              <span>Target: <span className="font-bold text-blue-700">{onboardingData.target_university}</span></span>
+            </div>
+          )}
+        </div>
+        <div className="flex items-center gap-3 text-slate-500">
           <span className="font-medium text-slate-900">{studentName}</span>
           <span>•</span>
           <span>{onboardingData?.major || 'General Studies'}</span>
@@ -214,6 +261,26 @@ const Dashboard = () => {
           <span>{onboardingData?.community_college}</span>
         </div>
       </div>
+
+      {/* Success Banner */}
+      {completedCredits >= requiredCredits && (
+        <div className="rounded-3xl p-8 bg-gradient-to-r from-emerald-500 to-teal-600 text-white relative overflow-hidden shadow-xl">
+          <div className="absolute top-0 right-0 p-4 opacity-20 pointer-events-none">
+            <PartyPopper className="w-40 h-40" />
+          </div>
+          <div className="relative z-10 flex items-center gap-6">
+            <div className="p-4 bg-white/20 rounded-full backdrop-blur-sm shadow-inner">
+              <Trophy className="w-10 h-10 text-white" />
+            </div>
+            <div>
+              <h2 className="text-3xl font-bold mb-2">Transfer Ready!</h2>
+              <p className="text-emerald-50 text-lg font-medium opacity-90">
+                You've hit your credit goal. Great job staying on track!
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Charts Grid */}
       <div className="grid md:grid-cols-3 gap-6">
@@ -334,7 +401,7 @@ const Dashboard = () => {
               <h2 className="text-lg font-bold text-slate-900">Advisor Insight</h2>
             </div>
             <p className="text-xl text-slate-700 leading-relaxed font-medium">
-              {getAdvice()}
+              {advice}
             </p>
           </div>
           <div className="flex gap-4 shrink-0">

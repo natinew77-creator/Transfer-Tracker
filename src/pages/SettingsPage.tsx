@@ -404,7 +404,15 @@ const SettingsPage = () => {
     return (
         <div className="p-8 max-w-4xl mx-auto space-y-6">
             <div className="mb-8">
-                <h1 className="text-3xl font-bold text-slate-900">Settings</h1>
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
+                    <h1 className="text-3xl font-bold text-slate-900">Settings</h1>
+                    {targetUniversity && (
+                        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/40 backdrop-blur-md border border-white/50 shadow-sm text-slate-800 text-sm font-medium hover:bg-white/60 transition-all cursor-default w-fit">
+                            <GraduationCap className="w-4 h-4 text-blue-600" />
+                            <span>Target: <span className="font-bold text-blue-700">{targetUniversity}</span></span>
+                        </div>
+                    )}
+                </div>
                 <p className="text-slate-500 mt-1">Manage your profile and transfer goals.</p>
             </div>
 

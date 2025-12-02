@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { CheckCircle2, Circle, Plus, Sparkles, Loader2, Calendar as CalendarIcon, MoreHorizontal, Pencil, Trash2, Check, MoreVertical, Flag, BookOpen, ChevronDown, ChevronRight, Bell, X } from 'lucide-react';
+import { CheckCircle2, Circle, Plus, Sparkles, Loader2, Calendar as CalendarIcon, MoreHorizontal, Pencil, Trash2, Check, MoreVertical, Flag, BookOpen, ChevronDown, ChevronRight, Bell, X, GraduationCap } from 'lucide-react';
 import { parseTaskFromText } from '@/lib/gemini';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -358,8 +358,16 @@ const Tasks = () => {
         <div className="flex min-h-screen bg-transparent">
 
             <main className="flex-1 p-8">
-                <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-3xl font-bold text-slate-900">My Tasks</h1>
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div>
+                        <h1 className="text-3xl font-bold text-slate-900">My Tasks</h1>
+                        {profile?.target_university && (
+                            <div className="flex items-center gap-2 mt-2 px-4 py-1.5 rounded-full bg-white/40 backdrop-blur-md border border-white/50 shadow-sm text-slate-800 text-sm font-medium hover:bg-white/60 transition-all cursor-default w-fit">
+                                <GraduationCap className="w-4 h-4 text-blue-600" />
+                                <span>Target: <span className="font-bold text-blue-700">{profile.target_university}</span></span>
+                            </div>
+                        )}
+                    </div>
                     <div className="flex gap-2">
                         <Dialog open={isAiDialogOpen} onOpenChange={setIsAiDialogOpen}>
                             <DialogTrigger asChild>
@@ -574,7 +582,10 @@ const Tasks = () => {
                             {activeTasks.map((task) => (
                                 <div
                                     key={task.id}
-                                    className="group liquid-glass p-4 transition-all duration-300"
+                                    className={`group liquid-glass p-4 transition-all duration-500 border-l-4 ${task.status === 'Completed' ? 'border-l-green-500' :
+                                            task.category === 'Exam' || task.category === 'Application' ? 'border-l-orange-500' :
+                                                'border-l-blue-500'
+                                        } hover:-translate-y-2 hover:shadow-xl hover:shadow-blue-500/20 hover:bg-white/80`}
                                 >
                                     <div className="flex items-start gap-4">
                                         <button
