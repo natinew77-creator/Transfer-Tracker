@@ -1,8 +1,7 @@
 # Transfer Tracker
 ### The Intelligent Roadmap for Community College Students
 
-![Transfer Tracker Hero](https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=2070&auto=format&fit=crop)
-*(Replace with a screenshot of your dashboard)*
+
 
 [![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Try_It_Now-blue?style=for-the-badge)](https://transfer-tracker-demo.vercel.app)
 [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
