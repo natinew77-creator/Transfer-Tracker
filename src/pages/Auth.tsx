@@ -24,6 +24,7 @@ const Auth = () => {
     const checkUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
+        setIsDemo(false);
         navigate('/dashboard');
       }
     };
@@ -47,6 +48,7 @@ const Auth = () => {
           title: 'Welcome back!',
           description: 'Successfully logged in.',
         });
+        setIsDemo(false);
         navigate('/dashboard');
       } else {
         const { error } = await supabase.auth.signUp({
@@ -64,6 +66,7 @@ const Auth = () => {
           title: 'Account created!',
           description: 'Welcome to Transfer Tracker.',
         });
+        setIsDemo(false);
         navigate('/onboarding');
       }
     } catch (error: any) {

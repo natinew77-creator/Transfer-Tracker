@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
 import { MOCK_COURSES, MOCK_TASKS, MOCK_ONBOARDING_DATA, generateMockProfile } from '@/data/mockData';
 
 interface DemoContextType {
@@ -36,6 +37,17 @@ export const DemoProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setDemoOnboarding(onboarding);
         }
     }, [isDemo]);
+
+    // Listen for Auth Changes to disable Demo Mode
+    useEffect(() => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_IN' || session) {
+                setIsDemo(false);
+            }
+        });
+
+        return () => subscription.unsubscribe();
+    }, []);
 
     const resetDemo = () => {
         const { onboarding, courses, tasks } = generateMockProfile();
