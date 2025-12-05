@@ -80,4 +80,4 @@ This project demonstrates proficiency in modern full-stack development:
 ## Contact
 
 **Natneal B.**  
-[LinkedIn](https://linkedin.com/in/yourprofile) • [GitHub](https://github.com/natinew77-creator) • [Email](mailto:your.email@example.com)
+[LinkedIn](https://linkedin.com/in/yourprofile) 
