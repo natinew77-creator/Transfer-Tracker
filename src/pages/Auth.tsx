@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { GraduationCap, Loader2, Eye, EyeOff } from 'lucide-react';
+import { useDemo } from '@/context/DemoContext';
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -17,6 +18,7 @@ const Auth = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { setIsDemo, resetDemo } = useDemo();
 
   useEffect(() => {
     const checkUser = async () => {
@@ -205,6 +207,24 @@ const Auth = () => {
                 <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z" />
               </svg>
               Continue with Google
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full mt-2 border-dashed border-2 border-slate-300 text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium h-11"
+              onClick={() => {
+                setIsDemo(true);
+                resetDemo();
+                toast({
+                  title: 'Welcome Guest!',
+                  description: 'Entered Demo Mode.',
+                });
+                navigate('/dashboard');
+              }}
+            >
+              <GraduationCap className="mr-2 h-5 w-5" />
+              Guest Access (Demo)
             </Button>
           </form>
           <div className="mt-6 text-center">

@@ -45,6 +45,7 @@ interface OnboardingData {
 
 
 import DegreeAudit from '@/components/DegreeAudit';
+import { useDemo } from '@/context/DemoContext';
 
 const Dashboard = () => {
   const [courses, setCourses] = useState<UserCourse[]>([]);
@@ -60,14 +61,15 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const { isDemo, demoCourses, demoOnboarding, startFreshDemo } = useDemo();
+
   useEffect(() => {
     checkAuth();
     loadData();
-  }, []);
-
-
+  }, [isDemo, demoCourses, demoOnboarding]); // Re-run if demo state changes
 
   const checkAuth = async () => {
+    if (isDemo) return; // Allow access in demo mode
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       navigate('/auth');
@@ -76,6 +78,17 @@ const Dashboard = () => {
 
   const loadData = async () => {
     try {
+      if (isDemo) {
+        setStudentName('Guest');
+        setOnboardingData(demoOnboarding);
+        if (demoOnboarding?.program_requirements) {
+          setProgramRequirements(demoOnboarding.program_requirements);
+        }
+        setCourses(demoCourses);
+        setLoading(false);
+        return;
+      }
+
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
@@ -257,6 +270,23 @@ const Dashboard = () => {
           <span>{onboardingData?.community_college}</span>
         </div>
       </div>
+
+      {/* Demo Mode Banner */}
+      {isDemo && (
+        <div className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-xl p-1 shadow-lg animate-in fade-in slide-in-from-top-4">
+          <div className="bg-white/95 backdrop-blur-sm rounded-lg p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-indigo-100 rounded-full text-indigo-600">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-900">Demo Mode Active</h3>
+                <p className="text-sm text-slate-600">You are viewing a sample profile.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Quick Tip Banner */}
       {showTip && (

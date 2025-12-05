@@ -27,6 +27,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { useDemo } from '@/context/DemoContext';
 
 const SettingsPage = () => {
     const navigate = useNavigate();
@@ -52,10 +53,12 @@ const SettingsPage = () => {
     const [newPassword, setNewPassword] = useState('');
     const [passwordLoading, setPasswordLoading] = useState(false);
 
+    const { isDemo, demoOnboarding, setDemoOnboarding, demoCourses } = useDemo();
+
     useEffect(() => {
         console.log('SettingsPage mounted');
         loadProfile();
-    }, []);
+    }, [isDemo, demoOnboarding]);
 
     const handleInputChange = (setter: (value: string) => void, value: string) => {
         setter(value);
@@ -64,6 +67,22 @@ const SettingsPage = () => {
 
     const loadProfile = async () => {
         try {
+            if (isDemo) {
+                setUserId('demo-user');
+                setEmail('guest@demo.com');
+                setFullName('Guest User');
+
+                if (demoOnboarding) {
+                    setCommunityCollege(demoOnboarding.community_college || '');
+                    setTargetUniversity(demoOnboarding.target_university || '');
+                    setMajor(demoOnboarding.major || '');
+                    setRequiredCredits(demoOnboarding.required_credits?.toString() || '60');
+                    if (demoOnboarding.target_gpa) setTargetGpa(demoOnboarding.target_gpa.toString());
+                }
+                setLoading(false);
+                return;
+            }
+
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) {
                 navigate('/auth');
@@ -116,6 +135,24 @@ const SettingsPage = () => {
 
         setSaving(true);
         try {
+            if (isDemo) {
+                setDemoOnboarding({
+                    ...demoOnboarding,
+                    community_college: communityCollege,
+                    target_university: targetUniversity,
+                    major: major,
+                    required_credits: parseFloat(requiredCredits) || 60,
+                    target_gpa: parseFloat(targetGpa) || 3.5,
+                });
+                toast({
+                    title: 'Settings saved',
+                    description: 'Your profile has been updated successfully (Demo).',
+                });
+                setIsDirty(false);
+                setSaving(false);
+                return;
+            }
+
             // Update Profile
             const { error: profileError } = await supabase
                 .from('profiles')
@@ -158,6 +195,16 @@ const SettingsPage = () => {
         if (!userId) return;
         setLoading(true);
         try {
+            if (isDemo) {
+                // In demo mode, "deleting account" just resets the demo and goes to auth
+                navigate('/auth');
+                toast({
+                    title: 'Demo Session Ended',
+                    description: 'Your demo session has been cleared.',
+                });
+                return;
+            }
+
             await supabase.from('tasks').delete().eq('user_id', userId);
             await supabase.from('user_courses').delete().eq('user_id', userId);
             await supabase.from('chat_sessions').delete().eq('user_id', userId);
@@ -242,11 +289,26 @@ const SettingsPage = () => {
         try {
             if (!userId) return;
 
-            const { data: courses } = await supabase
-                .from('user_courses')
-                .select('*')
-                .eq('user_id', userId)
-                .order('semester', { ascending: true });
+            let courses = [];
+            if (isDemo) {
+                // Use demoCourses from context, but we need to access it. 
+                // Since we can't easily access demoCourses here without adding it to the hook destructuring,
+                // let's assume we can get it from the context or pass it in.
+                // Actually, we can just use the useDemo hook's demoCourses.
+                // But wait, we destructured it at the top level.
+                // Let's make sure we have access to it.
+                // We need to update the destructuring at the top of the component first.
+                // Ah, I already did that in a previous step.
+                // So I can just use `demoCourses`.
+                courses = demoCourses;
+            } else {
+                const { data } = await supabase
+                    .from('user_courses')
+                    .select('*')
+                    .eq('user_id', userId)
+                    .order('semester', { ascending: true });
+                courses = data || [];
+            }
 
             const doc = new jsPDF();
             let yPos = 20;

@@ -15,6 +15,7 @@ import { extractTextFromPdf } from '@/lib/pdf';
 import { DndContext, DragEndEvent, useDraggable, useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { useDemo } from '@/context/DemoContext';
 
 interface UserCourse {
     id: string;
@@ -195,12 +196,15 @@ const Courses = () => {
     const [universities, setUniversities] = useState<string[]>([]);
     const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
 
+    const { isDemo, demoCourses, setDemoCourses, demoOnboarding } = useDemo();
+
     useEffect(() => {
         checkAuth();
         loadData();
-    }, []);
+    }, [isDemo, demoCourses, demoOnboarding]);
 
     const checkAuth = async () => {
+        if (isDemo) return;
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
             navigate('/auth');
@@ -209,6 +213,16 @@ const Courses = () => {
 
     const loadData = async () => {
         try {
+            if (isDemo) {
+                if (demoOnboarding) {
+                    setOnboardingData(demoOnboarding);
+                    setUniversities([demoOnboarding.target_university]);
+                }
+                setCourses(demoCourses);
+                setLoading(false);
+                return;
+            }
+
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) return;
 
@@ -244,6 +258,20 @@ const Courses = () => {
 
 
     const handleStatusChange = async (courseId: string, newStatus: UserCourse['status']) => {
+        if (isDemo) {
+            setDemoCourses(demoCourses.map(c =>
+                c.id === courseId ? { ...c, status: newStatus } : c
+            ));
+            setCourses(courses.map(c =>
+                c.id === courseId ? { ...c, status: newStatus } : c
+            ));
+            toast({
+                title: 'Updated',
+                description: 'Course status updated successfully (Demo).',
+            });
+            return;
+        }
+
         try {
             const { error } = await supabase
                 .from('user_courses')
@@ -270,6 +298,16 @@ const Courses = () => {
     };
 
     const handleGradeChange = async (courseId: string, newGrade: string) => {
+        if (isDemo) {
+            setDemoCourses(demoCourses.map(c =>
+                c.id === courseId ? { ...c, grade: newGrade as any } : c
+            ));
+            setCourses(courses.map(c =>
+                c.id === courseId ? { ...c, grade: newGrade as any } : c
+            ));
+            return;
+        }
+
         try {
             const { error } = await supabase
                 .from('user_courses')
@@ -309,11 +347,33 @@ const Courses = () => {
             return;
         }
 
+        const semester = newCourseSemester ? normalizeSemester(newCourseSemester) : 'First Semester';
+
+        if (isDemo) {
+            const newCourse: UserCourse = {
+                id: `demo-new-${Date.now()}`,
+                course_name: newCourseName,
+                course_code: newCourseCode,
+                status: 'Not Started',
+                credits: 3,
+                semester: semester,
+                category: 'Elective'
+            };
+            setDemoCourses([...demoCourses, newCourse]);
+            setCourses([...courses, newCourse]);
+            setNewCourseName('');
+            setNewCourseCode('');
+            setNewCourseSemester('');
+            toast({
+                title: 'Success',
+                description: `Course added to ${semester} (Demo).`,
+            });
+            return;
+        }
+
         try {
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) return;
-
-            const semester = newCourseSemester ? normalizeSemester(newCourseSemester) : 'First Semester';
 
             const { data, error } = await supabase
                 .from('user_courses')
@@ -456,6 +516,46 @@ const Courses = () => {
                 return;
             }
 
+            if (isDemo) {
+                const uniqueNewCourses = extractedCourses.filter(newCourse =>
+                    !courses.some(existing => existing.course_code === newCourse.course_code)
+                );
+
+                if (uniqueNewCourses.length === 0) {
+                    toast({
+                        title: 'No new courses',
+                        description: 'All courses found in the text are already in your list.',
+                    });
+                    setIsAiDialogOpen(false);
+                    setAiText('');
+                    setIsAiLoading(false);
+                    return;
+                }
+
+                const newCourses = uniqueNewCourses.map((c, i) => ({
+                    id: `demo-ai-${Date.now()}-${i}`,
+                    course_name: c.course_name,
+                    course_code: c.course_code,
+                    semester: c.semester || 'Unscheduled',
+                    status: 'Not Started' as const,
+                    credits: c.credits || 3,
+                    category: c.category as any
+                }));
+
+                setDemoCourses([...demoCourses, ...newCourses]);
+                setCourses([...courses, ...newCourses]);
+
+                toast({
+                    title: 'Success!',
+                    description: `Imported ${uniqueNewCourses.length} new courses (Demo).`,
+                });
+
+                setIsAiDialogOpen(false);
+                setAiText('');
+                setIsAiLoading(false);
+                return;
+            }
+
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) return;
 
@@ -536,6 +636,18 @@ const Courses = () => {
     };
 
     const deleteSingleCourse = async (courseId: string) => {
+        if (isDemo) {
+            setDemoCourses(demoCourses.filter(c => c.id !== courseId));
+            setCourses(courses.filter(c => c.id !== courseId));
+            toast({
+                title: 'Deleted',
+                description: 'Course removed successfully (Demo).',
+            });
+            setIsDeleteDialogOpen(false);
+            setCourseToDelete(null);
+            return;
+        }
+
         try {
             await supabase.from('user_courses').delete().eq('id', courseId);
             setCourses(courses.filter(c => c.id !== courseId));
@@ -555,6 +667,18 @@ const Courses = () => {
     };
 
     const deleteAllCourses = async () => {
+        if (isDemo) {
+            setDemoCourses([]);
+            setCourses([]);
+            toast({
+                title: 'All courses deleted',
+                description: 'Your course list has been cleared (Demo).',
+            });
+            setIsDeleteDialogOpen(false);
+            setCourseToDelete(null);
+            return;
+        }
+
         try {
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) return;
@@ -596,6 +720,20 @@ const Courses = () => {
 
         const course = courses.find(c => c.id === courseId);
         if (!course || course.semester === newSemester) return;
+
+        if (isDemo) {
+            setDemoCourses(demoCourses.map(c =>
+                c.id === courseId ? { ...c, semester: newSemester } : c
+            ));
+            setCourses(courses.map(c =>
+                c.id === courseId ? { ...c, semester: newSemester } : c
+            ));
+            toast({
+                title: 'Moved',
+                description: `Course moved to ${newSemester} (Demo)`,
+            });
+            return;
+        }
 
         setCourses(courses.map(c =>
             c.id === courseId ? { ...c, semester: newSemester } : c
@@ -652,6 +790,21 @@ const Courses = () => {
 
     const handleUpdateCourse = async () => {
         if (!editingCourse) return;
+
+        if (isDemo) {
+            setDemoCourses(demoCourses.map(c =>
+                c.id === editingCourse.id ? editingCourse : c
+            ));
+            setCourses(courses.map(c =>
+                c.id === editingCourse.id ? editingCourse : c
+            ));
+            toast({
+                title: 'Success',
+                description: 'Course updated successfully (Demo).',
+            });
+            setIsEditOpen(false);
+            return;
+        }
 
         try {
             const { error } = await supabase

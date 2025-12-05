@@ -25,6 +25,7 @@ import {
 import { History, MoreVertical, Pencil, Trash2, Check } from 'lucide-react';
 import { extractTextFromPdf } from '@/lib/pdf';
 import { useNavigate } from 'react-router-dom';
+import { useDemo } from '@/context/DemoContext';
 
 interface AdvisorChatProps {
     courses: any[];
@@ -55,6 +56,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     const [editTitleInput, setEditTitleInput] = useState('');
     const [editingMessageIndex, setEditingMessageIndex] = useState<number | null>(null);
     const [editInput, setEditInput] = useState('');
+    const { isDemo, demoTasks, demoCourses } = useDemo();
 
 
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -68,6 +70,12 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     }, []);
 
     const loadContextData = async () => {
+        if (isDemo) {
+            setTasks(demoTasks);
+            setCourses(demoCourses);
+            return;
+        }
+
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
 
@@ -93,6 +101,17 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     }, [messages, attachments]); // Scroll when attachments change too
 
     const loadSessions = async () => {
+        if (isDemo) {
+            // In demo mode, we just keep the current session in memory or mock a list
+            // For simplicity, we'll just show the current session if it exists
+            if (sessionId) {
+                setSessions([{ id: sessionId, title: 'Demo Chat', created_at: new Date().toISOString() }]);
+            } else {
+                setSessions([]);
+            }
+            return;
+        }
+
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
 
@@ -107,6 +126,11 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
 
     const initializeSession = async () => {
         try {
+            if (isDemo) {
+                createNewSession();
+                return;
+            }
+
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) return;
 
@@ -132,6 +156,15 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
 
     const createNewSession = async () => {
         try {
+            if (isDemo) {
+                const newId = `demo-session-${Date.now()}`;
+                setSessionId(newId);
+                const initialMsg = "Hello! I'm your AI Academic Advisor. I can help you plan your courses, answer transfer questions, or explore 'what if' scenarios. How can I assist you today?";
+                setMessages([{ role: 'model', content: initialMsg }]);
+                setSessions([{ id: newId, title: 'Demo Chat', created_at: new Date().toISOString() }]);
+                return;
+            }
+
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) return;
 
@@ -159,6 +192,13 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     };
 
     const loadMessages = async (id: string) => {
+        if (isDemo) {
+            // In demo mode, we don't load messages from DB. 
+            // If switching sessions was supported in demo, we'd need local state for it.
+            // For now, just reset or keep current if it matches.
+            return;
+        }
+
         const { data } = await supabase
             .from('chat_messages')
             .select('*')
@@ -179,6 +219,12 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     const handleRenameSession = async (id: string, newTitle: string) => {
         if (!newTitle.trim()) return;
 
+        if (isDemo) {
+            setSessions(prev => prev.map(s => s.id === id ? { ...s, title: newTitle } : s));
+            setEditingSessionId(null);
+            return;
+        }
+
         const { error } = await supabase
             .from('chat_sessions')
             .update({ title: newTitle })
@@ -193,6 +239,14 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     };
 
     const handleDeleteSession = async (id: string) => {
+        if (isDemo) {
+            setSessions(prev => prev.filter(s => s.id !== id));
+            if (sessionId === id) {
+                handleNewChat();
+            }
+            return;
+        }
+
         const { error } = await supabase
             .from('chat_sessions')
             .delete()
@@ -286,8 +340,6 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
     const handleSend = async () => {
         if ((!input.trim() && attachments.length === 0) || !sessionId) return;
 
-
-
         // Construct message content including attachments
         let messageContent = input;
 
@@ -314,12 +366,14 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
         setAttachments([]);
         setLoading(true);
 
-        // Save user message
-        await supabase.from('chat_messages').insert({
-            session_id: sessionId,
-            role: 'user',
-            content: messageContent
-        });
+        if (!isDemo) {
+            // Save user message
+            await supabase.from('chat_messages').insert({
+                session_id: sessionId,
+                role: 'user',
+                content: messageContent
+            });
+        }
 
         setMessages(prev => [...prev, { role: 'model', content: '' }]);
 
@@ -344,19 +398,21 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                 apiKey
             );
 
-            await supabase.from('chat_messages').insert({
-                session_id: sessionId,
-                role: 'model',
-                content: fullResponse
-            });
+            if (!isDemo) {
+                await supabase.from('chat_messages').insert({
+                    session_id: sessionId,
+                    role: 'model',
+                    content: fullResponse
+                });
 
-            await supabase.from('chat_sessions').update({ updated_at: new Date().toISOString() }).eq('id', sessionId);
+                await supabase.from('chat_sessions').update({ updated_at: new Date().toISOString() }).eq('id', sessionId);
 
-            // Generate title if this is the first user message
-            if (messages.length === 1) {
-                generateChatTitle(messageContent, sessionId);
-            } else {
-                loadSessions(); // Refresh list to update order/time
+                // Generate title if this is the first user message
+                if (messages.length === 1) {
+                    generateChatTitle(messageContent, sessionId);
+                } else {
+                    loadSessions(); // Refresh list to update order/time
+                }
             }
 
         } catch (error) {
@@ -396,6 +452,43 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
         setMessages(newMessages);
         setEditingMessageIndex(null);
         setLoading(true);
+
+        if (isDemo) {
+            // In demo mode, just regenerate response without DB sync
+            setMessages(prev => [...prev, { role: 'model', content: '' }]);
+
+            try {
+                const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+                if (!apiKey) throw new Error('API Key missing');
+
+                let fullResponse = '';
+                await streamChatWithAdvisor(
+                    newMessages,
+                    onboardingData,
+                    (chunk) => {
+                        fullResponse += chunk;
+                        setMessages(prev => {
+                            const newMsgs = [...prev];
+                            newMsgs[newMsgs.length - 1].content = fullResponse;
+                            return newMsgs;
+                        });
+                    },
+                    tasks,
+                    courses,
+                    apiKey
+                );
+            } catch (error) {
+                console.error("Error saving edit:", error);
+                toast({
+                    title: "Error",
+                    description: "Failed to update conversation.",
+                    variant: "destructive"
+                });
+            } finally {
+                setLoading(false);
+            }
+            return;
+        }
 
         // 2. Backend Sync: Update this message and delete future ones
         try {

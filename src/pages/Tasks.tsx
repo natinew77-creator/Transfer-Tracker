@@ -17,6 +17,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { TaskDetailDialog } from '@/components/TaskDetailDialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useDemo } from '@/context/DemoContext';
 
 interface Task {
     id: string;
@@ -78,20 +79,28 @@ const Tasks = () => {
     });
     const navigate = useNavigate();
     const { toast } = useToast();
+    const { isDemo, demoTasks, setDemoTasks, demoOnboarding } = useDemo();
 
     useEffect(() => {
         checkAuth();
         loadTasks();
         loadProfile();
-    }, []);
+    }, [isDemo, demoTasks, demoOnboarding]);
 
     const checkAuth = async () => {
+        if (isDemo) return;
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) navigate('/auth');
     };
 
     const loadTasks = async () => {
         try {
+            if (isDemo) {
+                setTasks(demoTasks);
+                setLoading(false);
+                return;
+            }
+
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) return;
 
@@ -112,6 +121,11 @@ const Tasks = () => {
     };
 
     const loadProfile = async () => {
+        if (isDemo) {
+            if (demoOnboarding) setProfile(demoOnboarding);
+            return;
+        }
+
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
 
@@ -159,6 +173,30 @@ const Tasks = () => {
 
     const handleConfirmTask = async () => {
         if (!aiTaskData) return;
+
+        if (isDemo) {
+            const newTask: Task = {
+                id: `demo-task-${Date.now()}`,
+                title: aiTaskData.title,
+                description: aiTaskData.description,
+                category: aiTaskData.category,
+                due_date: aiTaskData.due_date || null,
+                status: 'Not Started',
+                user_id: 'demo-user' // Add dummy user_id
+            } as any;
+
+            setDemoTasks([newTask, ...demoTasks]);
+            setTasks([newTask, ...tasks]);
+            setAiInput('');
+            setAiTaskData(null);
+            setShowConfirmation(false);
+            setIsAiDialogOpen(false);
+            toast({
+                title: "Task Created",
+                description: "AI successfully created your task (Demo).",
+            });
+            return;
+        }
 
         try {
             const { data: { session } } = await supabase.auth.getSession();
@@ -217,6 +255,12 @@ const Tasks = () => {
     const handleToggleStatus = async (taskId: string, currentStatus: string) => {
         const newStatus = currentStatus === 'Completed' ? 'Not Started' : 'Completed';
 
+        if (isDemo) {
+            setDemoTasks(demoTasks.map(t => t.id === taskId ? { ...t, status: newStatus } : t));
+            setTasks(tasks.map(t => t.id === taskId ? { ...t, status: newStatus } : t));
+            return;
+        }
+
         try {
             const { error } = await supabase
                 .from('tasks')
@@ -236,6 +280,16 @@ const Tasks = () => {
     };
 
     const handleDeleteTask = async (taskId: string) => {
+        if (isDemo) {
+            setDemoTasks(demoTasks.filter(t => t.id !== taskId));
+            setTasks(tasks.filter(t => t.id !== taskId));
+            toast({
+                title: "Deleted",
+                description: "Task removed successfully (Demo).",
+            });
+            return;
+        }
+
         try {
             const { error } = await supabase
                 .from('tasks')
@@ -259,6 +313,22 @@ const Tasks = () => {
     };
 
     const handleUpdateTask = async (taskId: string, updates: Partial<Task>) => {
+        if (isDemo) {
+            const updatedTask = { ...tasks.find(t => t.id === taskId)!, ...updates };
+            setDemoTasks(demoTasks.map(t => t.id === taskId ? updatedTask : t));
+            setTasks(tasks.map(t => t.id === taskId ? updatedTask : t));
+
+            if (selectedTask && selectedTask.id === taskId) {
+                setSelectedTask(updatedTask as Task);
+            }
+
+            toast({
+                title: "Task Updated",
+                description: "Changes saved successfully (Demo).",
+            });
+            return;
+        }
+
         try {
             const { error } = await supabase
                 .from('tasks')
@@ -294,6 +364,28 @@ const Tasks = () => {
                 title: "Error",
                 description: "Task title cannot be empty.",
                 variant: "destructive"
+            });
+            return;
+        }
+
+        if (isDemo) {
+            const task: Task = {
+                id: `demo-task-${Date.now()}`,
+                title: newTask.title,
+                description: newTask.description,
+                category: newTask.category,
+                due_date: newTask.due_date || null,
+                status: 'Not Started',
+                user_id: 'demo-user'
+            } as any;
+
+            setDemoTasks([task, ...demoTasks]);
+            setTasks([task, ...tasks]);
+            setNewTask({ title: '', description: '', due_date: '', category: '' });
+            setIsOpen(false);
+            toast({
+                title: "Task Created",
+                description: "Task created successfully (Demo).",
             });
             return;
         }
@@ -583,8 +675,8 @@ const Tasks = () => {
                                 <div
                                     key={task.id}
                                     className={`group liquid-glass p-4 transition-all duration-500 border-l-4 ${task.status === 'Completed' ? 'border-l-green-500' :
-                                            task.category === 'Exam' || task.category === 'Application' ? 'border-l-orange-500' :
-                                                'border-l-blue-500'
+                                        task.category === 'Exam' || task.category === 'Application' ? 'border-l-orange-500' :
+                                            'border-l-blue-500'
                                         } hover:-translate-y-2 hover:shadow-xl hover:shadow-blue-500/20 hover:bg-white/80`}
                                 >
                                     <div className="flex items-start gap-4">

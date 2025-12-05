@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -10,7 +9,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
 import { CollegeCombobox } from '@/components/CollegeCombobox';
 import { MajorCombobox } from '@/components/MajorCombobox';
-import { ChevronRight, ChevronLeft, GraduationCap, Check } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Check } from 'lucide-react';
+import { useDemo } from '@/context/DemoContext';
 
 const US_STATES = [
   'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut',
@@ -23,19 +23,6 @@ const US_STATES = [
   'Wisconsin', 'Wyoming'
 ];
 
-const MAJORS = [
-  'Computer Science',
-  'Nursing',
-  'Business',
-  'Engineering',
-  'Psychology',
-  'Biology',
-  'English',
-  'Mathematics',
-  'History',
-  'Other'
-];
-
 const Onboarding = () => {
   const [step, setStep] = useState(1);
   const [state, setState] = useState('');
@@ -45,11 +32,19 @@ const Onboarding = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { isDemo, demoOnboarding, setDemoOnboarding } = useDemo();
 
   const progress = (step / 4) * 100;
 
   useEffect(() => {
     const checkOnboarding = async () => {
+      if (isDemo) {
+        if (demoOnboarding?.completed) {
+          navigate('/dashboard');
+        }
+        return;
+      }
+
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         navigate('/auth');
@@ -67,7 +62,7 @@ const Onboarding = () => {
       }
     };
     checkOnboarding();
-  }, [navigate]);
+  }, [navigate, isDemo, demoOnboarding]);
 
   const handleNext = () => {
     if (step < 4) {
@@ -84,6 +79,25 @@ const Onboarding = () => {
   const handleComplete = async () => {
     setLoading(true);
     try {
+      if (isDemo) {
+        setDemoOnboarding({
+          state,
+          community_college: communityCollege,
+          target_university: targetUniversity,
+          major,
+          completed: true,
+          required_credits: 60, // Default for demo
+          program_requirements: { gen_ed: 30, major: 25, elective: 5 } // Default for demo
+        });
+
+        toast({
+          title: 'Setup Complete!',
+          description: 'Demo mode configured.',
+        });
+        navigate('/dashboard');
+        return;
+      }
+
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error('No session');
 
@@ -96,9 +110,6 @@ const Onboarding = () => {
         major,
         completed: true,
       });
-
-      // Onboarding complete - no default courses added
-      // User will add them via AI import later
 
       toast({
         title: 'Setup Complete!',

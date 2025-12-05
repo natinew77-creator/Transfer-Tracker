@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 
 import AdvisorChat from '@/components/AdvisorChat';
 import { Loader2, GraduationCap } from 'lucide-react';
+import { useDemo } from '@/context/DemoContext';
 
 const Advisor = () => {
     const [courses, setCourses] = useState<any[]>([]);
@@ -13,12 +14,15 @@ const Advisor = () => {
     const navigate = useNavigate();
     const { toast } = useToast();
 
+    const { isDemo, demoCourses, demoOnboarding } = useDemo();
+
     useEffect(() => {
         checkAuth();
         loadData();
-    }, []);
+    }, [isDemo, demoCourses, demoOnboarding]);
 
     const checkAuth = async () => {
+        if (isDemo) return;
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
             navigate('/auth');
@@ -27,6 +31,13 @@ const Advisor = () => {
 
     const loadData = async () => {
         try {
+            if (isDemo) {
+                if (demoOnboarding) setOnboardingData(demoOnboarding);
+                setCourses(demoCourses);
+                setLoading(false);
+                return;
+            }
+
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) return;
 
