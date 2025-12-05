@@ -67,7 +67,7 @@ This project demonstrates proficiency in modern full-stack development:
     Create a `.env` file:
     ```env
     VITE_SUPABASE_URL=your_url
-    VITE_SUPABASE_ANON_KEY=your_key
+    VITE_SUPABASE_PUBLISHABLE_KEY=your_key
     VITE_GEMINI_API_KEY=your_key
     ```
 4.  **Run Development Server**
@@ -80,4 +80,4 @@ This project demonstrates proficiency in modern full-stack development:
 ## Contact
 
 **Natneal B.**  
-[LinkedIn](https://linkedin.com/in/yourprofile) 
+[LinkedIn](https://www.linkedin.com/in/natneal-belete)
