@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -7,16 +7,16 @@ import { GraduationCap, CheckCircle2, Target, BarChart3, Sparkles, Search, Arrow
 const Landing = () => {
     const navigate = useNavigate();
 
-    useEffect(() => {
-        checkAuth();
-    }, []);
-
-    const checkAuth = async () => {
+    const checkAuth = useCallback(async () => {
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
             navigate('/dashboard');
         }
-    };
+    }, [navigate]);
+
+    useEffect(() => {
+        checkAuth();
+    }, [checkAuth]);
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50/50 text-slate-900 overflow-hidden selection:bg-blue-100 selection:text-blue-900">

@@ -13,7 +13,7 @@ export const extractTextFromPdf = async (file: File): Promise<string> => {
         const page = await pdf.getPage(i);
         const textContent = await page.getTextContent();
         const pageText = textContent.items
-            .map((item: any) => item.str)
+            .map((item: { str: string } | any) => item.str)
             .join(' ');
         fullText += pageText + '\n';
     }

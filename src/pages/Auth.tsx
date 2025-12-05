@@ -29,7 +29,7 @@ const Auth = () => {
       }
     };
     checkUser();
-  }, [navigate]);
+  }, [navigate, setIsDemo]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();

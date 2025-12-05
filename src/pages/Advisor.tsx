@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
@@ -16,20 +16,15 @@ const Advisor = () => {
 
     const { isDemo, demoCourses, demoOnboarding } = useDemo();
 
-    useEffect(() => {
-        checkAuth();
-        loadData();
-    }, [isDemo, demoCourses, demoOnboarding]);
-
-    const checkAuth = async () => {
+    const checkAuth = useCallback(async () => {
         if (isDemo) return;
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
             navigate('/auth');
         }
-    };
+    }, [isDemo, navigate]);
 
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         try {
             if (isDemo) {
                 if (demoOnboarding) setOnboardingData(demoOnboarding);
@@ -65,7 +60,12 @@ const Advisor = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [isDemo, demoOnboarding, demoCourses, toast]);
+
+    useEffect(() => {
+        checkAuth();
+        loadData();
+    }, [checkAuth, loadData]);
 
     if (loading) {
         return (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -44,7 +44,7 @@ interface OnboardingData {
 const DraggableCourse = ({ course, onGradeChange, onStatusChange, onDelete, onEdit }: {
     course: UserCourse;
     onGradeChange: (id: string, grade: string) => void;
-    onStatusChange: (id: string, status: any) => void;
+    onStatusChange: (id: string, status: 'Not Started' | 'Enrolled' | 'Completed') => void;
     onDelete: (id: string) => void;
     onEdit: (course: UserCourse) => void;
 }) => {
@@ -95,7 +95,7 @@ const DraggableCourse = ({ course, onGradeChange, onStatusChange, onDelete, onEd
                     )}
                     <Select
                         value={course.status}
-                        onValueChange={(value: any) => onStatusChange(course.id, value)}
+                        onValueChange={(value: 'Not Started' | 'Enrolled' | 'Completed') => onStatusChange(course.id, value)}
                     >
                         <SelectTrigger className={`w-[130px] h-8 text-xs font-medium border-slate-200 transition-colors ${course.status === 'Completed' ? 'bg-green-50 text-green-700 border-green-200' :
                             course.status === 'Enrolled' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-50 text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200'
@@ -136,7 +136,7 @@ const DroppableSemester = ({ semester, courses, onGradeChange, onStatusChange, o
     semester: string;
     courses: UserCourse[];
     onGradeChange: (id: string, grade: string) => void;
-    onStatusChange: (id: string, status: any) => void;
+    onStatusChange: (id: string, status: 'Not Started' | 'Enrolled' | 'Completed') => void;
     onDelete: (id: string) => void;
     onEdit: (course: UserCourse) => void;
 }) => {
@@ -198,20 +198,15 @@ const Courses = () => {
 
     const { isDemo, demoCourses, setDemoCourses, demoOnboarding } = useDemo();
 
-    useEffect(() => {
-        checkAuth();
-        loadData();
-    }, [isDemo, demoCourses, demoOnboarding]);
-
-    const checkAuth = async () => {
+    const checkAuth = useCallback(async () => {
         if (isDemo) return;
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
             navigate('/auth');
         }
-    };
+    }, [isDemo, navigate]);
 
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         try {
             if (isDemo) {
                 if (demoOnboarding) {
@@ -253,7 +248,12 @@ const Courses = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [isDemo, demoOnboarding, demoCourses, toast]);
+
+    useEffect(() => {
+        checkAuth();
+        loadData();
+    }, [checkAuth, loadData]);
 
 
 

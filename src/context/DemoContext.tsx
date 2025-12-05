@@ -36,7 +36,7 @@ export const DemoProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setDemoTasks(tasks);
             setDemoOnboarding(onboarding);
         }
-    }, [isDemo]);
+    }, [isDemo, demoCourses.length, demoOnboarding.major]);
 
     // Listen for Auth Changes to disable Demo Mode
     useEffect(() => {

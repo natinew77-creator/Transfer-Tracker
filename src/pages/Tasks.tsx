@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -81,19 +81,13 @@ const Tasks = () => {
     const { toast } = useToast();
     const { isDemo, demoTasks, setDemoTasks, demoOnboarding } = useDemo();
 
-    useEffect(() => {
-        checkAuth();
-        loadTasks();
-        loadProfile();
-    }, [isDemo, demoTasks, demoOnboarding]);
-
-    const checkAuth = async () => {
+    const checkAuth = useCallback(async () => {
         if (isDemo) return;
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) navigate('/auth');
-    };
+    }, [isDemo, navigate]);
 
-    const loadTasks = async () => {
+    const loadTasks = useCallback(async () => {
         try {
             if (isDemo) {
                 setTasks(demoTasks);
@@ -118,9 +112,9 @@ const Tasks = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [isDemo, demoTasks]);
 
-    const loadProfile = async () => {
+    const loadProfile = useCallback(async () => {
         if (isDemo) {
             if (demoOnboarding) setProfile(demoOnboarding);
             return;
@@ -136,7 +130,13 @@ const Tasks = () => {
             .single();
 
         if (data) setProfile(data);
-    };
+    }, [isDemo, demoOnboarding]);
+
+    useEffect(() => {
+        checkAuth();
+        loadTasks();
+        loadProfile();
+    }, [checkAuth, loadTasks, loadProfile]);
 
     const handleAiParse = async () => {
         if (!aiInput.trim()) return;

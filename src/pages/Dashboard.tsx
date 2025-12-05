@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -63,20 +63,15 @@ const Dashboard = () => {
 
   const { isDemo, demoCourses, demoOnboarding, startFreshDemo } = useDemo();
 
-  useEffect(() => {
-    checkAuth();
-    loadData();
-  }, [isDemo, demoCourses, demoOnboarding]); // Re-run if demo state changes
-
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     if (isDemo) return; // Allow access in demo mode
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       navigate('/auth');
     }
-  };
+  }, [isDemo, navigate]);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       if (isDemo) {
         setStudentName('Guest');
@@ -130,7 +125,12 @@ const Dashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isDemo, demoOnboarding, demoCourses, navigate, toast]);
+
+  useEffect(() => {
+    checkAuth();
+    loadData();
+  }, [checkAuth, loadData]);
 
   const calculateGPA = () => {
     const completedCourses = courses.filter(c => c.status === 'Completed' && c.grade);

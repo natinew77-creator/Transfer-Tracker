@@ -24,6 +24,8 @@ interface CollegeComboboxProps {
     label?: string
 }
 
+import US_COLLEGES from '@/data/us_colleges.json';
+
 export function CollegeCombobox({
     value,
     onChange,
@@ -35,33 +37,19 @@ export function CollegeCombobox({
     const [colleges, setColleges] = React.useState<string[]>([])
     const [loading, setLoading] = React.useState(false)
 
-    // Debounce search
+    // Filter colleges locally
     React.useEffect(() => {
-        const timer = setTimeout(() => {
-            if (query.length >= 2) {
-                searchColleges(query)
-            }
-        }, 300)
-
-        return () => clearTimeout(timer)
-    }, [query])
-
-    const searchColleges = async (search: string) => {
-        setLoading(true)
-        try {
-            const response = await fetch(
-                `http://universities.hipolabs.com/search?country=United+States&name=${encodeURIComponent(search)}`
-            )
-            const data = await response.json()
-            // Deduplicate and limit results
-            const uniqueNames = Array.from(new Set(data.map((item: any) => item.name))).slice(0, 10) as string[]
-            setColleges(uniqueNames)
-        } catch (error) {
-            console.error("Failed to fetch colleges:", error)
-        } finally {
-            setLoading(false)
+        if (query.length < 2) {
+            setColleges([])
+            return
         }
-    }
+
+        const filtered = US_COLLEGES.filter(college =>
+            college.toLowerCase().includes(query.toLowerCase())
+        ).slice(0, 50) // Limit to 50 results for performance
+
+        setColleges(filtered)
+    }, [query])
 
     return (
         <Popover open={open} onOpenChange={setOpen}>

@@ -98,9 +98,32 @@ export interface AiAdvice {
     }[];
 }
 
+export interface CourseContext {
+    course_name: string;
+    course_code: string;
+    status: string;
+    grade?: string;
+    semester?: string;
+    credits?: number;
+}
+
+export interface ProfileContext {
+    community_college: string;
+    target_university: string;
+    major: string;
+    required_credits?: number;
+}
+
+export interface TaskContext {
+    title: string;
+    due_date: string | null;
+    status: string;
+    category: string;
+}
+
 export const getAiAdvice = async (
-    courses: any[],
-    profile: any,
+    courses: CourseContext[],
+    profile: ProfileContext,
     apiKey: string
 ): Promise<AiAdvice> => {
     const prompt = `
@@ -178,8 +201,8 @@ export interface ChatMessage {
 
 export const chatWithAdvisor = async (
     messages: ChatMessage[],
-    courses: any[],
-    profile: any,
+    courses: CourseContext[],
+    profile: ProfileContext,
     apiKey: string
 ): Promise<string> => {
     // ... (existing implementation remains for fallback/non-streaming uses if needed, or we can just replace it. 
@@ -192,10 +215,10 @@ export const chatWithAdvisor = async (
 
 export const streamChatWithAdvisor = async (
     messages: ChatMessage[],
-    profile: any,
+    profile: ProfileContext,
     onChunk: (chunk: string) => void,
-    tasks: any[],
-    courses: any[],
+    tasks: TaskContext[],
+    courses: CourseContext[],
     apiKey: string
 ) => {
     // 1. Calculate Context Metrics
@@ -348,7 +371,7 @@ export interface ParsedTask {
     priority?: 'low' | 'medium' | 'high';
 }
 
-export const parseTaskFromText = async (text: string, apiKey: string, profile?: any) => {
+export const parseTaskFromText = async (text: string, apiKey: string, profile?: ProfileContext) => {
     const prompt = `
     You are an AI task assistant for a transfer student.
     User Profile:

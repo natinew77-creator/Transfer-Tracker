@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
@@ -55,17 +55,7 @@ const SettingsPage = () => {
 
     const { isDemo, demoOnboarding, setDemoOnboarding, demoCourses } = useDemo();
 
-    useEffect(() => {
-        console.log('SettingsPage mounted');
-        loadProfile();
-    }, [isDemo, demoOnboarding]);
-
-    const handleInputChange = (setter: (value: string) => void, value: string) => {
-        setter(value);
-        setIsDirty(true);
-    };
-
-    const loadProfile = async () => {
+    const loadProfile = useCallback(async () => {
         try {
             if (isDemo) {
                 setUserId('demo-user');
@@ -127,6 +117,16 @@ const SettingsPage = () => {
         } finally {
             setLoading(false);
         }
+    }, [isDemo, demoOnboarding, navigate, toast]);
+
+    useEffect(() => {
+        console.log('SettingsPage mounted');
+        loadProfile();
+    }, [loadProfile]);
+
+    const handleInputChange = (setter: (value: string) => void, value: string) => {
+        setter(value);
+        setIsDirty(true);
     };
 
     const handleSave = async (e: React.FormEvent) => {
