@@ -26,7 +26,7 @@ Transferring from community college to a 4-year university is **complicated**. C
 ### AI-Powered Transcript Import
 Stop manual entry. Upload a PDF of your transcript, and our **Gemini AI** integration instantly parses it to populate your course history, grades, and credits.
 
-### ⚡ Instant Demo Mode (For Recruiters)
+### Instant Demo Mode 
 Want to see the app in action without creating an account?
 *   Click **"Guest Access (Demo)"** on the login screen.
 *   Instantly load a **randomized, realistic student profile**.
