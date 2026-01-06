@@ -64,38 +64,7 @@ This project works because of a powerful, modern stack designed for speed and sc
 
 ---
 
-## Getting Started Locally
 
-Getting this running on your machine is simple.
-
-1.  **Clone the repository**
-    ```bash
-    git clone https://github.com/natinew77-creator/transfer-tracker.git
-    cd transfer-tracker
-    ```
-
-2.  **Install dependencies**
-    ```bash
-    npm install
-    # or
-    yarn install
-    ```
-
-3.  **Configure Environment**
-    Create a `.env` file in the root directory:
-    ```env
-    VITE_SUPABASE_URL=your_supabase_url
-    VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_key
-    VITE_SMART_API_KEY=your_google_gemini_key
-    ```
-
-4.  **Launch**
-    ```bash
-    npm run dev
-    ```
-    Open `http://localhost:5173` to see it in action!
-
----
 
 ## Contributing
 
