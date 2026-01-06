@@ -52,8 +52,7 @@ export const GlobalReminder = () => {
                         setActiveReminder(task);
 
                         // Play sound (optional, but good for "allover" feel)
-                        // const audio = new Audio('/notification.mp3');
-                        // audio.play().catch(e => console.log('Audio play failed', e));
+
 
                         // Auto-dismiss after 30 seconds
                         setTimeout(() => {

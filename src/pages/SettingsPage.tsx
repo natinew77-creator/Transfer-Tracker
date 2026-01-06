@@ -120,7 +120,7 @@ const SettingsPage = () => {
     }, [isDemo, demoOnboarding, navigate, toast]);
 
     useEffect(() => {
-        console.log('SettingsPage mounted');
+
         loadProfile();
     }, [loadProfile]);
 
