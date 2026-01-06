@@ -205,13 +205,13 @@ export const chatWithAdvisor = async (
     profile: ProfileContext,
     apiKey: string
 ): Promise<string> => {
-    // ... (existing implementation remains for fallback/non-streaming uses if needed, or we can just replace it. 
-    // For now, I'll keep it but the UI will use the streaming version)
-    // Actually, to keep the file clean, let's just add the streaming one below it.
-    return ""; // Placeholder if we replace logic, but I'll paste the full function in the tool call.
+    // Implementation pending replacement with streaming logic
+
+
+    return "";
 };
 
-// ... (Re-implementing chatWithAdvisor to keep it working for now, but adding streamChatWithAdvisor)
+
 
 export const streamChatWithAdvisor = async (
     messages: ChatMessage[],

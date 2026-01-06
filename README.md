@@ -1,83 +1,127 @@
-# Transfer Tracker
-### The Intelligent Roadmap for Community College Students
+<div align="center">
+  <img src="public/logo.png" alt="Transfer Tracker Logo" width="100" />
+  <h1>Transfer Tracker</h1>
+  <h3>The Intelligent Roadmap for Community College Students</h3>
 
+  <!-- 3D HERO ANIMATION/IMAGE -->
+  <img src="public/hero-3d.png" alt="3D Isometric Hero" width="800" style="border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); margin: 20px 0;" />
 
+  <p>
+    <a href="https://transfer-tracker-sigma.vercel.app/">
+      <img src="https://img.shields.io/badge/🚀_Live_Demo-Try_It_Now-blue?style=for-the-badge&color=2563eb" alt="Live Demo" />
+    </a>
+  </p>
+  
+  <p>
+    <strong>Live URL:</strong> <a href="https://transfer-tracker-sigma.vercel.app/">https://transfer-tracker-sigma.vercel.app/</a>
+  </p>
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Try_It_Now-blue?style=for-the-badge)](https://transfer-tracker-sigma.vercel.app)
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-181818?style=for-the-badge&logo=supabase&logoColor=3ECF8E)](https://supabase.com/)
-[![Gemini AI](https://img.shields.io/badge/Gemini_AI-8E75B2?style=for-the-badge&logo=google&logoColor=white)](https://deepmind.google/technologies/gemini/)
+  <p>
+    <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License" />
+    <img src="https://img.shields.io/badge/Status-Active_Development-success?style=flat-square" alt="Status" />
+    <img src="https://img.shields.io/github/issues/natinew77-creator/transfer-tracker?style=flat-square" alt="Issues" />
+    <img src="https://img.shields.io/github/stars/natinew77-creator/transfer-tracker?style=flat-square" alt="Stars" />
+  </p>
+</div>
 
 ---
 
-## Why Transfer Tracker?
+## 🛑 The Problem
+Transferring from community college to a university is **broken**. 
+- Credits get lost in translation.
+- Requirements are buried in 50-page PDFs.
+- Advisors are overwhelmed and unavailable.
+- **Result:** Students waste time, money, and semesters taking the wrong classes.
 
-Transferring from community college to a 4-year university is **complicated**. Credits get lost, requirements are unclear, and advising appointments are scarce. 
-
-**Transfer Tracker** solves this by acting as a **24/7 AI Academic Advisor**. It helps students plan their semesters, track their GPA, and ensure every credit counts towards their dream university.
+## 💡 The Solution
+**Transfer Tracker** is your **24/7 Intelligent Academic GPS**. It replaces the guesswork with data-driven planning, ensuring every single credit you take moves you one step closer to your dream university.
 
 > *"I built this because I lived the struggle. I wanted to stop guessing and start planning."* — Natneal B.
 
 ---
 
-## Key Features
+## ✨ Key Features
 
-### AI-Powered Transcript Import
-Stop manual entry. Upload a PDF of your transcript, and our **Gemini AI** integration instantly parses it to populate your course history, grades, and credits.
-
-### Instant Demo Mode 
-Want to see the app in action without creating an account?
-*   Click **"Guest Access (Demo)"** on the login screen.
-*   Instantly load a **randomized, realistic student profile**.
-*   Explore the dashboard, drag-and-drop courses, and interact with the UI immediately.
-
-### Context-Aware AI Advisor
-Chat with an AI that actually knows *your* data.
-*   *"Will I graduate on time if I drop Calculus?"*
-*   *"What electives do you recommend for a CS major?"*
-The advisor uses your specific course history to give personalized answers.
-
-### "Liquid Glass" UI
-A premium, modern interface designed to make academic planning feel less like a chore and more like a vision board. Features glassmorphism, smooth animations, and intuitive drag-and-drop interactions.
+| Feature | Description |
+| :--- | :--- |
+| **📄 Intelligent Transcript Parsing** | Stop manual data entry. Upload your PDF transcript, and our engine instantly extracts your course history, grades, and credits. |
+| **🤖 Smart Advisor Chat** | Ask complex questions like *"Will I graduate on time if I drop Calculus?"* and get answers based on *your* specific academic profile. |
+| **📊 Real-Time Progress Tracking** | Visualize your path with dynamic charts. See exactly how many credits you have, what you need, and your transfer GPA at a glance. |
+| **💎 "Liquid Glass" UI** | A premium, responsive interface featuring glassmorphism and smooth animations that makes academic planning feel like a modern experience. |
+| **🚀 Instant Guest Demo** | No signup needed to look around. One click generates a realistic student profile so you can test drive the full power of the app immediately. |
 
 ---
 
-## Technical Implementation
+## 🛠️ Tech Stack
 
-This project demonstrates proficiency in modern full-stack development:
+This project works because of a powerful, modern stack designed for speed and scalability.
 
-*   **Frontend Architecture**: Built with **React (Vite)** and **TypeScript** for type safety and performance.
-*   **State Management**: Utilizes **React Context** for global demo state and **TanStack Query** for efficient server state management.
-*   **Backend as a Service**: Leverages **Supabase** for PostgreSQL database, Authentication, and Row Level Security (RLS).
-*   **AI Integration**: Direct integration with **Google Gemini API** for natural language processing and document parsing.
-*   **UI/UX**: Custom design system using **Tailwind CSS** and **Shadcn UI**, focusing on accessibility and responsiveness.
+<div align="center">
 
-## Getting Started Locally
+| Core | Backend & AI | Styling & UI |
+| :---: | :---: | :---: |
+| <img src="https://skillicons.dev/icons?i=react,ts,vite" /> | <img src="https://skillicons.dev/icons?i=supabase,postgres" /><br/>**Google Gemini API** | <img src="https://skillicons.dev/icons?i=tailwind" /><br/>**Shadcn UI** |
 
-1.  **Clone the repo**
+</div>
+
+- **Frontend:** React + TypeScript (Vite)
+- **State:** TanStack Query + Context API
+- **Backend:** Supabase (Auth, DB, RLS)
+- **Intelligence:** Google Gemini 1.5 Flash
+- **Styling:** Tailwind CSS + Framer Motion
+
+---
+
+## 🚀 Getting Started Locally
+
+Getting this running on your machine is simple.
+
+1.  **Clone the repository**
     ```bash
     git clone https://github.com/natinew77-creator/transfer-tracker.git
+    cd transfer-tracker
     ```
+
 2.  **Install dependencies**
     ```bash
     npm install
+    # or
+    yarn install
     ```
-3.  **Setup Environment**
-    Create a `.env` file:
+
+3.  **Configure Environment**
+    Create a `.env` file in the root directory:
     ```env
-    VITE_SUPABASE_URL=your_url
-    VITE_SUPABASE_PUBLISHABLE_KEY=your_key
-    VITE_GEMINI_API_KEY=your_key
+    VITE_SUPABASE_URL=your_supabase_url
+    VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_key
+    VITE_SMART_API_KEY=your_google_gemini_key
     ```
-4.  **Run Development Server**
+
+4.  **Launch**
     ```bash
     npm run dev
     ```
+    Open `http://localhost:5173` to see it in action!
 
 ---
 
-## Contact
+## 🤝 Contributing
 
-**Natneal B.**  
-[LinkedIn](https://www.linkedin.com/in/natneal-belete)
+We welcome contributions! Whether it's fixing a bug, improving the documentation, or proposing a new feature, your help is appreciated.
+
+1.  Fork the Project
+2.  Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3.  Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4.  Push to the Branch (`git push origin feature/AmazingFeature`)
+5.  Open a Pull Request
+
+---
+
+## 📬 Contact
+
+**Natneal B.** - Founder & Lead Developer  
+[LinkedIn](https://www.linkedin.com/in/natneal-belete) | [GitHub](https://github.com/natinew77-creator)
+
+<div align="center">
+  <sub>Built with ❤️ for every student daring to dream big.</sub>
+</div>
