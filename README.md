@@ -15,8 +15,8 @@
   <p>
     <strong>Live URL:</strong> <a href="https://transfer-tracker-sigma.vercel.app/">https://transfer-tracker-sigma.vercel.app/</a>
   <p>
-    <img src="https://img.shields.io/badge/Status-Beta-blue?style=flat-square" alt="Status" />
-    <img src="https://img.shields.io/badge/Version-v1.0.0-purple?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/STATUS-BETA-0070f3?style=for-the-badge" alt="Status" />
+    <img src="https://img.shields.io/badge/VERSION-V1.0.0-8a2be2?style=for-the-badge" alt="Version" />
   </p>
 </div>
 
