@@ -60,7 +60,7 @@ This project works because of a powerful, modern stack designed for speed and sc
 - **Frontend:** React + TypeScript (Vite)
 - **State:** TanStack Query + Context API
 - **Backend:** Supabase (Auth, DB, RLS)
-- **Intelligence:** Google Gemini 1.5 Flash
+- **Intelligence:** Google Gemini 2.5 Flash
 - **Styling:** Tailwind CSS + Framer Motion
 
 ---
