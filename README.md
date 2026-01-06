@@ -23,11 +23,11 @@
 ---
 
 ## The Problem
-Transferring from community college to a university is **broken**. 
-- Credits get lost in translation.
-- Transfer agreements are complex and confusing.
-- Advisors are overwhelmed and unavailable.
-- **Result:** Students waste time, money, and semesters taking the wrong classes.
+Transferring from community college to a university presents several challenges.
+- Credits may not transfer as expected.
+- Transfer policies and agreements can be difficult to locate and understand.
+- Advisors often have limited availability.
+- **Result:** Students may spend money and time on classes that do not count toward their degree.
 
 ## The Solution
 **Transfer Tracker** is your **24/7 Intelligent Academic GPS**. It replaces the guesswork with data-driven planning, ensuring every single credit you take moves you one step closer to your dream university.
