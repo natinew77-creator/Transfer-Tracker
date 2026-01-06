@@ -108,7 +108,7 @@ const Tasks = () => {
             setTasks(data || []);
         } catch (error: any) {
             // Silent error if table doesn't exist yet
-            console.error(error);
+            if (import.meta.env.DEV) console.error(error);
         } finally {
             setLoading(false);
         }
@@ -228,7 +228,7 @@ const Tasks = () => {
                 description: "AI successfully created your task.",
             });
         } catch (error: any) {
-            console.error('Error creating task:', error);
+            if (import.meta.env.DEV) console.error('Error creating task:', error);
             toast({
                 title: "Error",
                 description: "Failed to create task. Check console for details.",
@@ -349,7 +349,7 @@ const Tasks = () => {
                 description: "Changes saved successfully.",
             });
         } catch (error: any) {
-            console.error(error);
+            if (import.meta.env.DEV) console.error(error);
             toast({
                 title: "Error",
                 description: "Failed to update task.",

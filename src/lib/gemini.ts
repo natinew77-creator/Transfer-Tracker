@@ -17,73 +17,31 @@ export interface ExtractionResult {
     };
 }
 
-export const extractCoursesFromText = async (text: string, apiKey: string): Promise<ExtractionResult> => {
-    const prompt = `
-    You are a helpful assistant that extracts college course information from text.
-    Analyze the following text, which is likely a degree audit, transcript, or academic plan.
-    Extract the following:
-    1. A list of courses.
-    2. The TOTAL number of credits required for the entire program.
-    3. The breakdown of credits required for Gen Ed, Major, and Electives.
-
-    Return ONLY a valid JSON object with exactly these fields:
-    - "courses": An array of objects, each with:
-        - "course_name": The full name of the course.
-        - "course_code": The course code (e.g., "MATH 181").
-        - "semester": The semester (e.g., "First Semester"). Default to "Unscheduled".
-        - "credits": The number of credits (number). Default to 3.
-        - "category": Classify strictly as one of: "Gen Ed", "Major", or "Elective".
-    - "total_credits_required": The total credits for the program (number). Default to 60 if not found.
-    - "requirements": An object with the required credits for each category. INFER these if not explicitly stated, ensuring they sum up to "total_credits_required".
-        - "gen_ed": Number of credits required for General Education.
-        - "major": Number of credits required for the Major.
-        - "elective": Number of credits required for Electives.
-
-    If the text contains distribution requirements (e.g., "Arts Distribution"), treat them as courses with code "GEN ED" and category "Gen Ed".
-    Do not include any markdown formatting. Just the raw JSON string.
-
-    Text to analyze:
-    ${text}
-  `;
-
+export const extractCoursesFromText = async (text: string, _apiKey?: string): Promise<ExtractionResult> => {
     try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+        const response = await fetch('/api/analyze-transcript', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-                contents: [{
-                    parts: [{ text: prompt }]
-                }]
-            })
+            body: JSON.stringify({ text })
         });
 
         if (!response.ok) {
-            const errorData = await response.json();
-            const errorMessage = errorData.error?.message || response.statusText || 'Unknown error';
-            throw new Error(`Gemini API Error: ${errorMessage}`);
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || `Server Error: ${response.statusText}`);
         }
 
-        const data = await response.json();
+        const result = await response.json();
 
-        if (!data.candidates || data.candidates.length === 0 || !data.candidates[0].content.parts[0].text) {
-            throw new Error('No response from Gemini');
-        }
-
-        const responseText = data.candidates[0].content.parts[0].text.trim();
-        const jsonString = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-
-        const result = JSON.parse(jsonString);
-
-        // Handle case where AI might return just the array (backward compatibility attempt, though prompt says object)
+        // Handle legacy array format if exists
         if (Array.isArray(result)) {
             return { courses: result, total_credits_required: 60 };
         }
 
         return result;
     } catch (error) {
-        console.error('Error calling Gemini API:', error);
+        if (import.meta.env.DEV) console.error('Error analyzing transcript:', error);
         throw error;
     }
 };
@@ -124,72 +82,25 @@ export interface TaskContext {
 export const getAiAdvice = async (
     courses: CourseContext[],
     profile: ProfileContext,
-    apiKey: string
+    _apiKey?: string
 ): Promise<AiAdvice> => {
-    const prompt = `
-    You are an expert academic advisor helping a student transfer to a 4-year university.
-    
-    Student Profile:
-    - Current College: ${profile.community_college}
-    - Target University: ${profile.target_university}
-    - Major: ${profile.major}
-    
-    Goal:
-    - Transfer within 2 years.
-    - Maintain a GPA above 3.5.
-    
-    Current Progress:
-    ${JSON.stringify(courses.map(c => ({
-        name: c.course_name,
-        code: c.course_code,
-        status: c.status,
-        grade: c.grade,
-        semester: c.semester,
-        credits: c.credits
-    })))}
-    
-    Analyze their progress against their goals.
-    Return ONLY a valid JSON object with the following fields:
-    - "status": One of "On Track", "At Risk", or "Needs Attention".
-    - "gpa_analysis": Specific advice on their GPA.
-    - "timeline_check": Are they taking enough courses to finish in 2 years?
-    - "next_steps": An array of 3-5 concrete, actionable steps. Each step must be an object with:
-        - "step": The description of the step (string).
-        - "url": A relevant, VALID, and LIVE URL found via Google Search.
-          - USE GOOGLE SEARCH to find the official, current page for this step (e.g., the specific university's transfer admissions page, the actual ARTSYS system login, or the current application portal).
-          - Do not guess. Use the search result link.
-    
-    Do not include any markdown formatting. Just the raw JSON string.
-  `;
-
     try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+        const response = await fetch('/api/advice', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-                contents: [{
-                    parts: [{ text: prompt }]
-                }],
-                tools: [{
-                    google_search: {}
-                }]
-            })
+            body: JSON.stringify({ courses, profile })
         });
 
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error?.message || 'Gemini API Error');
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || `Server Error: ${response.statusText}`);
         }
 
-        const data = await response.json();
-        const responseText = data.candidates[0].content.parts[0].text.trim();
-        const jsonString = responseText.replace(/```json/g, '').replace(/```/g, '').trim();
-
-        return JSON.parse(jsonString);
+        return await response.json();
     } catch (error) {
-        console.error('Error getting AI advice:', error);
+        if (import.meta.env.DEV) console.error('Error getting AI advice:', error);
         throw error;
     }
 };
@@ -219,7 +130,7 @@ export const streamChatWithAdvisor = async (
     onChunk: (chunk: string) => void,
     tasks: TaskContext[],
     courses: CourseContext[],
-    apiKey: string
+    _apiKey?: string
 ) => {
     // 1. Calculate Context Metrics
     const completedCourses = courses.filter(c => c.status === 'Completed' && c.grade);
@@ -285,22 +196,17 @@ export const streamChatWithAdvisor = async (
     }));
 
     try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?key=${apiKey}`, {
+        const response = await fetch('/api/chat', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-                contents: contents,
-                system_instruction: {
-                    parts: [{ text: systemPrompt }]
-                }
-            })
+            body: JSON.stringify({ messages, profile, tasks, courses, systemPrompt })
         });
 
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error?.message || 'Gemini API Error');
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || `Server Error: ${response.statusText}`);
         }
 
         if (!response.body) throw new Error('No response body');
@@ -315,11 +221,11 @@ export const streamChatWithAdvisor = async (
 
             buffer += decoder.decode(value, { stream: true });
 
-            // Simple parsing for streaming JSON objects
+            // Simple parsing for streaming JSON objects from Gemini (via our proxy)
             let start = 0;
             let depth = 0;
 
-            // Remove array brackets if present at start/end of stream (Gemini sometimes wraps in [])
+            // Remove array brackets if present (Gemini streaming format)
             if (buffer.startsWith('[')) {
                 buffer = buffer.slice(1);
             }
@@ -358,7 +264,7 @@ export const streamChatWithAdvisor = async (
         }
 
     } catch (error) {
-        console.error('Error chatting with advisor:', error);
+        if (import.meta.env.DEV) console.error('Error chatting with advisor:', error);
         throw error;
     }
 };
@@ -371,65 +277,19 @@ export interface ParsedTask {
     priority?: 'low' | 'medium' | 'high';
 }
 
-export const parseTaskFromText = async (text: string, apiKey: string, profile?: ProfileContext) => {
-    const prompt = `
-    You are an AI task assistant for a transfer student.
-    User Profile:
-    - Target University: ${profile?.target_university || 'Unknown'}
-    - Major: ${profile?.major || 'Unknown'}
-    - Community College: ${profile?.community_college || 'Unknown'}
-
-    Your goal is to extract a structured task from the user's input AND generate a helpful, detailed description.
-
-    RULES:
-    1. **Title Extraction**:
-       - Use the user's input to create a clear, concise "title".
-       - Example: Input "exam on monday" -> Title "Exam".
-
-    2. **Description Generation (CRITICAL)**:
-       - Generate a detailed, actionable description for the task.
-       - If it's an exam, list study tips or potential topics based on the subject.
-       - If it's an application task, list the documents needed or steps to complete it.
-       - If the user provides specific details, include them.
-       - Keep it professional but encouraging.
-
-    3. **Date Calculation**:
-       - IMPORTANT: Today's date is ${new Date().toISOString().split('T')[0]}.
-       - Calculate relative dates (e.g., "next Monday", "tomorrow", "in 3 days") based on today's date.
-       - Return "due_date" in YYYY-MM-DD format.
-
-    4. **Intelligent Defaulting**: 
-       - If clearly a transfer task and no date given, estimate a deadline.
-       - Otherwise, leave "due_date" as null.
-
-    Output Format (JSON ONLY):
-    {
-      "title": "Task Title",
-      "description": "Detailed task description...",
-      "due_date": "YYYY-MM-DD" or null,
-      "category": "Application", "Financial Aid", "Exam", "Documentation", "Academic", "Personal", or "General"
-    }
-
-    User Input: "${text}"
-    `;
-
+export const parseTaskFromText = async (text: string, _apiKey?: string, profile?: ProfileContext) => {
     try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+        const response = await fetch('/api/parse-task', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }]
-            })
+            body: JSON.stringify({ text, profile })
         });
 
-        if (!response.ok) throw new Error('Gemini API Error');
+        if (!response.ok) throw new Error('Server Error');
 
-        const data = await response.json();
-        const textResponse = data.candidates[0].content.parts[0].text;
-        const jsonString = textResponse.replace(/```json/g, '').replace(/```/g, '').trim();
-        return JSON.parse(jsonString);
+        return await response.json();
     } catch (error) {
-        console.error("Error parsing AI response:", error);
+        if (import.meta.env.DEV) console.error("Error parsing AI response:", error);
         return {
             title: "New Task",
             description: text, // Fallback to original text

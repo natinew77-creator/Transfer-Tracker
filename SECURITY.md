@@ -1,16 +1,34 @@
 # Security Policy
 
-## Reporting a Vulnerability
-
-If you discover a security vulnerability, please email **natinew77@gmail.com** instead of using the issue tracker.
-
-We'll respond within 48 hours and work with you to resolve the issue.
-
 ## Supported Versions
 
-Currently supporting version 1.0.0
+| Version | Supported          |
+| ------- | ------------------ |
+| 1.0.x   | :white_check_mark: |
+| < 1.0   | :x:                |
 
-## Known Limitations
+## Architecture & Data Safety
 
-- **Gemini API Key**: The API key is currently exposed in client-side code for demonstration purposes. This is a known limitation of the current serverless architecture. Do not use production/paid API keys in this codebase without migrating the AI logic to a secure backend.
-- **Local Storage**: The Demo mode stores data in `localStorage`.
+### API Keys
+- **Google Gemini API**: All AI interactions are proxied through Vercel Serverless Functions (`/api/*`). The `GEMINI_API_KEY` is stored securely as a server-side environment variable and is **never** exposed to the client browser.
+- **Supabase**: The `VITE_SUPABASE_PUBLISHABLE_KEY` is safe to expose client-side as it is restricted by Row Level Security (RLS) policies on the database.
+
+### Data Privacy
+- This application analyzes user-provided text (transcripts, chat messages) using Google Gemini.
+- No personal data is permanently stored on our servers outside of the user's own Supabase session.
+- Google's data usage is subject to the [Google Cloud AI Terms](https://cloud.google.com/terms).
+
+## Reporting a Vulnerability
+
+We take security seriously. If you discover a vulnerability, please report it privately.
+
+**DO NOT create a public GitHub issue for security vulnerabilities.**
+
+Instead, please email **natinew77@gmail.com** with the subject "Security Vulnerability - Transfer Tracker".
+
+Include:
+1. Description of the vulnerability.
+2. Steps to reproduce.
+3. Potential impact.
+
+We will acknowledge your report within 48 hours and work to remediate valid findings promptly.

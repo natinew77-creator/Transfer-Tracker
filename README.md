@@ -62,6 +62,51 @@ This project works because of a powerful, modern stack designed for speed and sc
 
 ---
 
+## Getting Started
+
+Follow these steps to set up the project locally on your machine.
+
+### Prerequisites
+
+- Node.js (v18 or higher)
+- npm, yarn, or bun
+
+### Installation
+
+1.  **Clone the repository**
+    ```bash
+    git clone https://github.com/natinew77-creator/Transfer-Tracker.git
+    cd Transfer-Tracker
+    ```
+
+2.  **Install dependencies**
+    ```bash
+    npm install
+    # or
+    yarn install
+    ```
+
+3.  **Set up Environment Variables**
+    Copy the example environment file:
+    ```bash
+    cp .env.example .env
+    ```
+    Open `.env` and add your API keys:
+    - `VITE_SUPABASE_URL`: Your Supabase project URL
+    - `VITE_SUPABASE_PUBLISHABLE_KEY`: Your Supabase anon key
+    - `VITE_GEMINI_API_KEY`: Your Google Gemini API key
+
+4.  **Run the development server**
+    ```bash
+    npm run dev
+    ```
+    Open [http://localhost:8080](http://localhost:8080) to view it in the browser.
+
+5.  **Build for production**
+    ```bash
+    npm run build
+    ```
+
 
 
 ## Contributing

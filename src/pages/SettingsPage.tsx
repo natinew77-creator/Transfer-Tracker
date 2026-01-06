@@ -108,7 +108,7 @@ const SettingsPage = () => {
                 if (onboarding.target_gpa) setTargetGpa(onboarding.target_gpa.toString());
             }
         } catch (error: any) {
-            console.error('Error loading profile:', error);
+            if (import.meta.env.DEV) console.error('Error loading profile:', error);
             toast({
                 title: 'Error loading profile',
                 description: error.message,
@@ -218,7 +218,7 @@ const SettingsPage = () => {
             });
             navigate('/auth');
         } catch (error: any) {
-            console.error('Error deleting account:', error);
+            if (import.meta.env.DEV) console.error('Error deleting account:', error);
             toast({
                 title: 'Error deleting account',
                 description: 'Please contact support if this persists.',
@@ -444,7 +444,7 @@ const SettingsPage = () => {
                 description: 'Your transfer plan has been downloaded.',
             });
         } catch (error: any) {
-            console.error('Error generating PDF:', error);
+            if (import.meta.env.DEV) console.error('Error generating PDF:', error);
             toast({
                 title: 'Error',
                 description: 'Failed to generate PDF. Please try again.',

@@ -150,7 +150,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                 createNewSession();
             }
         } catch (error) {
-            console.error('Error initializing session:', error);
+            if (import.meta.env.DEV) console.error('Error initializing session:', error);
         }
     };
 
@@ -187,7 +187,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                 loadSessions();
             }
         } catch (error) {
-            console.error('Error creating session:', error);
+            if (import.meta.env.DEV) console.error('Error creating session:', error);
         }
     };
 
@@ -293,7 +293,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                 loadSessions();
             }
         } catch (error) {
-            console.error("Error generating title:", error);
+            if (import.meta.env.DEV) console.error("Error generating title:", error);
         }
     };
 
@@ -478,7 +478,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
                     apiKey
                 );
             } catch (error) {
-                console.error("Error saving edit:", error);
+                if (import.meta.env.DEV) console.error("Error saving edit:", error);
                 toast({
                     title: "Error",
                     description: "Failed to update conversation.",
@@ -552,7 +552,7 @@ const AdvisorChat = ({ courses: initialCourses, onboardingData }: AdvisorChatPro
             await supabase.from('chat_sessions').update({ updated_at: new Date().toISOString() }).eq('id', sessionId);
 
         } catch (error) {
-            console.error("Error saving edit:", error);
+            if (import.meta.env.DEV) console.error("Error saving edit:", error);
             toast({
                 title: "Error",
                 description: "Failed to update conversation.",

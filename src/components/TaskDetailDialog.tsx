@@ -81,7 +81,7 @@ export function TaskDetailDialog({ task, open, onOpenChange, onUpdate, onDelete 
             });
             onOpenChange(false);
         } catch (error) {
-            console.error("Failed to update task", error);
+            if (import.meta.env.DEV) console.error("Failed to update task", error);
         } finally {
             setIsSaving(false);
         }
