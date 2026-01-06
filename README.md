@@ -8,15 +8,15 @@
 
   <p>
     <a href="https://transfer-tracker-sigma.vercel.app/">
-      <img src="https://img.shields.io/badge/Live_Demo-Try_It_Now-2563eb?style=for-the-badge&labelColor=000000&logo=vercel&logoColor=white" alt="Live Demo" />
+      <img src="https://img.shields.io/badge/Live_Demo-Try_It_Now-2563eb?style=for-the-badge&labelColor=555555&logo=vercel&logoColor=white" alt="Live Demo" />
     </a>
   </p>
   
   <p>
     <strong>Live URL:</strong> <a href="https://transfer-tracker-sigma.vercel.app/">https://transfer-tracker-sigma.vercel.app/</a>
   <p>
-    <img src="https://img.shields.io/badge/STATUS-BETA-0070f3?style=for-the-badge&labelColor=000000" alt="Status" />
-    <img src="https://img.shields.io/badge/VERSION-V1.0.0-8a2be2?style=for-the-badge&labelColor=000000" alt="Version" />
+    <img src="https://img.shields.io/badge/STATUS-BETA-0070f3?style=for-the-badge&labelColor=555555" alt="Status" />
+    <img src="https://img.shields.io/badge/VERSION-V1.0.0-8a2be2?style=for-the-badge&labelColor=555555" alt="Version" />
   </p>
 </div>
 
