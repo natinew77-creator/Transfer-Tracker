@@ -263,7 +263,7 @@ const Landing = () => {
                             Built by Students, For Students
                         </h2>
                         <p className="text-lg text-slate-600 leading-relaxed">
-                            "Hi, I'm Natneal B. I created Transfer Tracker because navigating the community college transfer process was unnecessarily complicated. I built the tool I wish I had, a simple, intelligent roadmap, so you don't have to guess."
+                            Hi, I'm Natneal B. I created Transfer Tracker because navigating the community college transfer process was unnecessarily complicated. I built the tool I wish I had, a simple, intelligent roadmap, so you don't have to guess.
                         </p>
                         <div className="flex items-center justify-center md:justify-start gap-2 text-blue-600 font-medium">
                             <User className="w-5 h-5" />
