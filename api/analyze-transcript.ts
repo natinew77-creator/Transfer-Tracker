@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+
 
 export const config = {
     runtime: 'edge', // Use Edge Runtime for speed
@@ -81,7 +81,7 @@ export default async function handler(req: Request) {
         });
 
     } catch (error: any) {
-        console.error('Error in analyze-transcript:', error);
+        if (process.env.NODE_ENV === 'development') console.error('Error in analyze-transcript:', error);
         return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     }
 }

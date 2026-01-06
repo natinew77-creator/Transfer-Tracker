@@ -105,7 +105,7 @@ export default async function handler(req: Request) {
         });
 
     } catch (error: any) {
-        console.error('Error in chat:', error);
+        if (process.env.NODE_ENV === 'development') console.error('Error in chat:', error);
         return new Response(JSON.stringify({ error: error.message }), { status: 500 });
     }
 }

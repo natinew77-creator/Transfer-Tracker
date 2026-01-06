@@ -23,3 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - Implemented environment variable protection for API keys.
 - Established security policy for vulnerability reporting.
+- Wrapped production console logs in dev-only checks to ensure clean production environment.
+
+### Fixed
+- Fixed truncated sentence in `README.md`.
+- Resolved strict TypeScript lint errors in common UI components (`Textarea`, `Command`).
+- Fixed variable scope issues in API edge functions.

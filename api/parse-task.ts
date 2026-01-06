@@ -7,8 +7,13 @@ export default async function handler(req: Request) {
         return new Response('Method Not Allowed', { status: 405 });
     }
 
+    let text = '';
+    let profile: any = null;
+
     try {
-        const { text, profile } = await req.json();
+        const body = await req.json().catch(() => ({}));
+        text = body.text || '';
+        profile = body.profile || null;
         const apiKey = process.env.GEMINI_API_KEY;
 
         if (!apiKey) {
@@ -78,7 +83,7 @@ export default async function handler(req: Request) {
         });
 
     } catch (error: any) {
-        console.error('Error in parse-task:', error);
+        if (process.env.NODE_ENV === 'development') console.error('Error in parse-task:', error);
         // Return a fallback response in case of error, just like the client-side did, but wrapped in JSON
         return new Response(JSON.stringify({
             title: "New Task",
