@@ -123,5 +123,5 @@ We welcome contributions! Whether it's fixing a bug, improving the documentation
 [LinkedIn](https://www.linkedin.com/in/natneal-belete) | [GitHub](https://github.com/natinew77-creator)
 
 <div align="center">
-  <sub>Built with for every student daring to dream big.</sub>
+  <sub>Built with passion for every student daring to dream big.</sub>
 </div>
