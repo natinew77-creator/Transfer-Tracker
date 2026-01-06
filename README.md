@@ -121,7 +121,7 @@ Follow these steps to set up the project locally on your machine.
     Open `.env` and add your API keys:
     - `VITE_SUPABASE_URL`: Your Supabase project URL
     - `VITE_SUPABASE_PUBLISHABLE_KEY`: Your Supabase anon key
-    - `VITE_GEMINI_API_KEY`: Your Google Gemini API key
+    - `VITE_GEMINI_API_KEY`: Your Google Gemini API key(it could be any key not only gemini)
 
 4.  **Run the development server**
     ```bash
