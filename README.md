@@ -25,7 +25,7 @@
 ## The Problem
 Transferring from community college to a university is **broken**. 
 - Credits get lost in translation.
-- Requirements are buried in 50-page PDFs.
+- Transfer agreements are complex and confusing.
 - Advisors are overwhelmed and unavailable.
 - **Result:** Students waste time, money, and semesters taking the wrong classes.
 
