@@ -48,17 +48,44 @@ Transferring from community college to a university presents several challenges.
 
 ---
 
+## Feature Highlights
+
+- **Intelligent Transcript Parsing:** Upload a PDF or paste text to instantly extract credits and grades.
+- **Smart Advisor Chat:** Get real-time answers about your degree path and transfer requirements.
+- **Real-Time Progress Tracking:** Professional visualizations of your GPA, credits, and major completion.
+- **"Liquid Glass" UI:** A modern, responsive design with smooth animations for a premium experience.
+
+
+---
+
 ## Tech Stack
 
-This project works because of a powerful, modern stack designed for speed and scalability.
+### Frontend & Core
+| Technology | Usage |
+| :--- | :--- |
+| **React 18** | UI Framework |
+| **TypeScript** | Type Safety |
+| **Vite** | Build Tool |
+| **TanStack Query** | State & Data Fetching |
+| **Zod** | Schema Validation |
+| **React Hook Form** | Form Management |
 
-<div align="center">
+### Backend & Intelligence
+| Technology | Usage |
+| :--- | :--- |
+| **Google Gemini 2.0 Flash** | AI Engine & Advisor |
+| **Supabase** | DB, Auth, & Storage |
+| **PostgreSQL** | Relational Database |
+| **Vercel Edge Functions** | Serverless Backend |
 
-| Core | Backend & AI | Styling & UI |
-| :---: | :---: | :---: |
-| <a href="https://react.dev/" target="_blank"><img src="https://skillicons.dev/icons?i=react" /></a> <a href="https://www.typescriptlang.org/" target="_blank"><img src="https://skillicons.dev/icons?i=ts" /></a> <a href="https://vitejs.dev/" target="_blank"><img src="https://skillicons.dev/icons?i=vite" /></a><br/><br/><a href="https://tanstack.com/query/latest" target="_blank"><img src="https://cdn.simpleicons.org/reactquery/FF4154" width="40" height="40" alt="TanStack Query" /></a> <a href="https://zod.dev/" target="_blank"><img src="https://cdn.simpleicons.org/zod/3E67B1" width="40" height="40" alt="Zod" /></a> <a href="https://react-hook-form.com/" target="_blank"><img src="https://cdn.simpleicons.org/reacthookform/EC5990" width="40" height="40" alt="React Hook Form" /></a><br/><a href="https://recharts.org/" target="_blank"><img src="https://cdn.simpleicons.org/chartdotjs/22b5bf" width="40" height="40" alt="Recharts (Chart.js fallback)" /></a> <a href="https://lucide.dev/" target="_blank"><img src="https://cdn.simpleicons.org/lucide/F05032" width="40" height="40" alt="Lucide" /></a> | <a href="https://supabase.com/" target="_blank"><img src="https://skillicons.dev/icons?i=supabase" /></a> <a href="https://www.postgresql.org/" target="_blank"><img src="https://skillicons.dev/icons?i=postgres" /></a><br/><br/><a href="https://ai.google.dev/" target="_blank"><img src="https://cdn.simpleicons.org/googlegemini/8E75B2" width="40" height="40" alt="Google Gemini" /></a> | <a href="https://tailwindcss.com/" target="_blank"><img src="https://skillicons.dev/icons?i=tailwind" /></a><br/><br/><a href="https://ui.shadcn.com/" target="_blank"><img src="https://cdn.simpleicons.org/shadcnui/FFFFFF" width="40" height="40" alt="Shadcn UI" /></a> <a href="https://www.framer.com/motion/" target="_blank"><img src="https://cdn.simpleicons.org/framer/0055FF" width="40" height="40" alt="Framer Motion" /></a> |
+### Styling & Animation
+| Technology | Usage |
+| :--- | :--- |
+| **Tailwind CSS** | Styling Engine |
+| **Shadcn UI** | UI Components |
+| **Framer Motion** | Micro-animations |
+| **Lucide React** | Iconography |
 
-</div>
 
 ---
 
