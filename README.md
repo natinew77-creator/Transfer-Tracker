@@ -14,6 +14,11 @@
   
   <p>
     <strong>Live URL:</strong> <a href="https://transfer-tracker-sigma.vercel.app/">https://transfer-tracker-sigma.vercel.app/</a>
+  <p>
+    <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License" />
+    <img src="https://img.shields.io/badge/Status-Beta-blue?style=flat-square" alt="Status" />
+    <img src="https://img.shields.io/badge/Version-v1.0.0-purple?style=flat-square" alt="Version" />
+    <img src="https://img.shields.io/badge/Built_With-React_Request-orange?style=flat-square" alt="Built With" />
   </p>
 </div>
 
@@ -57,11 +62,11 @@ This project works because of a powerful, modern stack designed for speed and sc
 
 </div>
 
-- **Frontend:** React + TypeScript (Vite)
-- **State:** TanStack Query + Context API
+- **Frontend:** React + TypeScript + **Recharts** + **Lucide Icons**
+- **State & Validation:** TanStack Query + Context API + **Zod** + **React Hook Form**
 - **Backend:** Supabase (Auth, DB, RLS)
 - **Intelligence:** Google Gemini 2.5 Flash
-- **Styling:** Tailwind CSS + Framer Motion
+- **Styling:** Tailwind CSS + Framer Motion + **Shadcn UI**
 
 ---
 
