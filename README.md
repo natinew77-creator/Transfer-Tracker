@@ -15,13 +15,6 @@
   <p>
     <strong>Live URL:</strong> <a href="https://transfer-tracker-sigma.vercel.app/">https://transfer-tracker-sigma.vercel.app/</a>
   </p>
-
-  <p>
-    <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License" />
-    <img src="https://img.shields.io/badge/Status-Active_Development-success?style=flat-square" alt="Status" />
-    <img src="https://img.shields.io/github/issues/natinew77-creator/transfer-tracker?style=flat-square" alt="Issues" />
-    <img src="https://img.shields.io/github/stars/natinew77-creator/transfer-tracker?style=flat-square" alt="Stars" />
-  </p>
 </div>
 
 ---
@@ -60,7 +53,7 @@ This project works because of a powerful, modern stack designed for speed and sc
 
 | Core | Backend & AI | Styling & UI |
 | :---: | :---: | :---: |
-| <img src="https://skillicons.dev/icons?i=react,ts,vite" /> | <img src="https://skillicons.dev/icons?i=supabase,postgres" /><br/>**Google Gemini API** | <img src="https://skillicons.dev/icons?i=tailwind" /><br/>**Shadcn UI** |
+| <a href="https://react.dev/" target="_blank"><img src="https://skillicons.dev/icons?i=react" /></a> <a href="https://www.typescriptlang.org/" target="_blank"><img src="https://skillicons.dev/icons?i=ts" /></a> <a href="https://vitejs.dev/" target="_blank"><img src="https://skillicons.dev/icons?i=vite" /></a> | <a href="https://supabase.com/" target="_blank"><img src="https://skillicons.dev/icons?i=supabase" /></a> <a href="https://www.postgresql.org/" target="_blank"><img src="https://skillicons.dev/icons?i=postgres" /></a><br/>**<a href="https://ai.google.dev/">Google Gemini API</a>** | <a href="https://tailwindcss.com/" target="_blank"><img src="https://skillicons.dev/icons?i=tailwind" /></a><br/>**<a href="https://ui.shadcn.com/">Shadcn UI</a>** |
 
 </div>
 
